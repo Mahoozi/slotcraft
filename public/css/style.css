@@ -254,3 +254,27 @@ button:disabled {
   background-color: transparent;
   text-decoration: underline;
 }
+
+/* ---------- Messages ---------- */
+.message {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.25rem;
+}
+
+.message ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.message.error {
+  color: #7f0016;
+  background-color: #fde8ea;
+  border: 1px solid #b00020;
+}
+
+.message.success {
+  color: #14532d;
+  background-color: #e3f6e8;
+  border: 1px solid #2f855a;
+}
