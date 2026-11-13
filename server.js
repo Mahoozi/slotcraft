@@ -5,13 +5,44 @@ require("dotenv").config(); // reads the .env file into process.env
 
 const path = require("path");
 const express = require("express");
+const session = require("express-session");
+
+const authRoutes = require("./routes/auth");
 
 const PORT = Number(process.env.PORT) || 3000;
 
+//the secret signs the session cookie. It comes from .env, never from the code.
+let sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  sessionSecret = "development-only-secret";
+  console.warn("Warning: SESSION_SECRET is not set; using a development-only secret.");
+}
+
 const app = express();
+
+//turns the JSON the browser sends into req.body.
+app.use(express.json());
+
+// he browser only gets a random session id in a cookie;
+// the user id itself stays on the server.
+app.use(
+  session({
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true, // page scripts cannot read the cookie
+      sameSite: "lax", // not sent with forms posted from other sites
+      maxAge: 2 * 60 * 60 * 1000, // 2 hours
+    },
+  })
+);
 
 // Everything in /public (CSS, JS, home, login, register) is sent as is.
 app.use(express.static(path.join(__dirname, "public")));
+
+//account routes, e.g. POST /api/auth/register
+app.use("/api/auth", authRoutes);
 
 app.listen(PORT, function () {
   console.log(`SlotCraft running at http://localhost:${PORT}`);
