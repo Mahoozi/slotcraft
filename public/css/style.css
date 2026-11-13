@@ -1,0 +1,256 @@
+/* css/style.css
+   One external style sheet for every page (Chapter 3, Section 3.1.3).
+
+   Mobile first (Section 3.9): the rules at the top are for phones.
+   The @media blocks at the bottom add the wider layouts.
+
+   Rules we follow (Section 3.10): no !important, no id selectors,
+   no vendor prefixes, rem units for spacing.
+
+   Note: we hide things with the HTML "hidden" attribute. That only works if
+   CSS does not give the same element a "display" value, so the elements we
+   hide (.message, #editor, sections) never get one here. */
+
+/* Width includes padding and border (Section 3.8, box model). */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 100%;
+  line-height: 1.5;
+  color: #1f2933;
+  background-color: #f4f6f8;
+}
+
+a {
+  color: #1d4e89;
+}
+
+a:hover {
+  color: #0b2e59;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin-top: 0;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.muted,
+.hint {
+  color: #52606d;
+}
+
+.hint {
+  font-weight: normal;
+}
+
+/* ---------- Header and footer ---------- */
+.site-header {
+  background-color: #1d4e89;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+}
+
+.header-inner {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.header-wide {
+  max-width: 75rem;
+}
+
+.site-header a {
+  color: #ffffff;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.site-header nav ul {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+
+.site-header nav li {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.site-footer {
+  text-align: center;
+  color: #52606d;
+  font-size: 0.9rem;
+  padding: 1rem;
+}
+
+/* ---------- Page width ---------- */
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+main.narrow {
+  max-width: 34rem;
+}
+
+main.wide {
+  max-width: 75rem;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #d5dbe1;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Forms ---------- */
+.field {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.6rem;
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+  background-color: #ffffff;
+  border: 1px solid #8a96a3;
+  border-radius: 0.25rem;
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+/* A clearly visible focus ring for keyboard users. */
+input:focus,
+select:focus,
+textarea:focus,
+button:focus,
+a:focus {
+  outline: 3px solid #f2b705;
+  outline-offset: 2px;
+}
+
+/* Attribute selector (Section 3.2.5): fields our script marked as wrong. */
+[aria-invalid="true"] {
+  border: 2px solid #b00020;
+}
+
+.field-error {
+  color: #b00020;
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0;
+}
+
+/* No empty gap when there is no error. */
+.field-error:empty {
+  display: none;
+}
+
+.counter {
+  color: #52606d;
+  font-size: 0.85rem;
+  text-align: right;
+  margin: 0.25rem 0 0;
+}
+
+/* ---------- Buttons ---------- */
+/* min-height 2.75rem = 44px, a comfortable size to tap on a phone. */
+button,
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  margin: 0 0.5rem 0.5rem 0;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #1d4e89;
+  border: none;
+  border-radius: 0.25rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  color: #ffffff;
+  background-color: #0b2e59;
+}
+
+button:disabled {
+  background-color: #8a96a3;
+  cursor: wait;
+}
+
+.button-secondary,
+.site-header .button-secondary {
+  color: #1f2933;
+  background-color: #e4e7eb;
+}
+
+.button-secondary:hover {
+  color: #1f2933;
+  background-color: #cbd2d9;
+}
+
+.button-danger {
+  background-color: #b00020;
+}
+
+.button-danger:hover {
+  background-color: #7f0016;
+}
+
+.button-small {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  margin: 0.15rem 0.25rem 0.15rem 0;
+  font-size: 0.9rem;
+}
+
+/* "Log out" in the header looks like a link. */
+.button-link,
+.button-link:hover {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  font-weight: normal;
+  color: #ffffff;
+  background-color: transparent;
+  text-decoration: underline;
+}
