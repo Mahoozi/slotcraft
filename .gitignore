@@ -1,0 +1,12 @@
+# Installed packages (recreated by "npm install")
+node_modules/
+
+# Secrets: never commit these
+.env
+
+# App data (contains password hashes); recreated by "npm run seed"
+data/
+
+# Editor / OS files
+.DS_Store
+.vscode/
