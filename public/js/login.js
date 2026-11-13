@@ -1,0 +1,34 @@
+// js/login.js
+// The login form (login.html).
+
+async function logIn(event) {
+  event.preventDefault(); // stop the page from reloading
+  hideMessages("login-message");
+
+  const email = valueOf("email");
+  const password = document.getElementById("password").value; // not trimmed
+
+  // Quick checks in the browser. The server checks again.
+  const errors = [];
+  if (!emailPattern.test(email)) {
+    errors.push("Enter a valid email address.");
+  }
+  if (password === "") {
+    errors.push("Enter your password.");
+  }
+  if (errors.length > 0) {
+    showMessages("login-message", errors, "error");
+    return;
+  }
+
+  const button = document.getElementById("login-button");
+  button.disabled = true; // no double clicks while we wait
+  const result = await sendToServer("POST", "/api/auth/login", { email: email, password: password });
+  button.disabled = false;
+
+  if (!result.ok) {
+    showMessages("login-message", errorsFrom(result), "error");
+    return;
+  }
+  window.location.href = "/dashboard";
+}
