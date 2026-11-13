@@ -1,11 +1,11 @@
 // routes/auth.js
-// Owner accounts: POST /api/auth/register.
+// Owner accounts: register, log in, log out, and "who am I?".
 
 const express = require("express");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const store = require("../lib/store");
-const { checkRegistration } = require("../lib/validate");
+const { checkRegistration, checkLogin } = require("../lib/validate");
 
 const router = express.Router();
 
@@ -22,6 +22,15 @@ function publicInfo(user) {
 function findUserByEmail(users, email) {
   for (const user of users) {
     if (user.email === email) {
+      return user;
+    }
+  }
+  return null;
+}
+
+function findUserById(users, id) {
+  for (const user of users) {
+    if (user.id === id) {
       return user;
     }
   }
@@ -94,6 +103,48 @@ router.post("/register", function (req, res, next) {
   store.writeList("users", users);
 
   startSession(req, res, next, user, 201);
+});
+
+router.post("/login", function (req, res, next) {
+  const { errors, values } = checkLogin(req.body);
+  if (errors.length > 0) {
+    return res.status(400).json({ errors: errors });
+  }
+
+  const users = store.readList("users");
+  const user = findUserByEmail(users, values.email);
+
+  // compareSync hashes the attempt the same way and compares it with the stored hash.
+  // Same message for "no such email" and "wrong password", so nobody can use
+  // this form to find out which emails have accounts.
+  if (user === null || !bcrypt.compareSync(values.password, user.passwordHash)) {
+    return res.status(401).json({ errors: ["Email or password is incorrect."] });
+  }
+
+  startSession(req, res, next, user, 200);
+});
+
+router.post("/logout", function (req, res, next) {
+  req.session.destroy(function (error) {
+    if (error) {
+      return next(error);
+    }
+    res.clearCookie("connect.sid");
+    res.json({ ok: true });
+  });
+});
+
+router.get("/me", function (req, res) {
+  // Not logged in: 401.
+  if (typeof req.session.userId !== "string") {
+    return res.status(401).json({ errors: ["Please log in first."] });
+  }
+  const users = store.readList("users");
+  const user = findUserById(users, req.session.userId);
+  if (user === null) {
+    return res.status(401).json({ errors: ["Please log in again."] });
+  }
+  res.json(publicInfo(user));
 });
 
 module.exports = router;
