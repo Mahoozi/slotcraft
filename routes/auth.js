@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const store = require("../lib/store");
 const { checkRegistration, checkLogin } = require("../lib/validate");
+const { requireLoginApi } = require("../lib/auth-check");
 
 const router = express.Router();
 
@@ -134,11 +135,7 @@ router.post("/logout", function (req, res, next) {
   });
 });
 
-router.get("/me", function (req, res) {
-  // Not logged in: 401.
-  if (typeof req.session.userId !== "string") {
-    return res.status(401).json({ errors: ["Please log in first."] });
-  }
+router.get("/me", requireLoginApi, function (req, res) {
   const users = store.readList("users");
   const user = findUserById(users, req.session.userId);
   if (user === null) {

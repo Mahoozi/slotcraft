@@ -8,6 +8,7 @@ const express = require("express");
 const session = require("express-session");
 
 const authRoutes = require("./routes/auth");
+const { requireLoginPage } = require("./lib/auth-check");
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -37,6 +38,13 @@ app.use(
     },
   })
 );
+
+// The dashboard page is only sent to logged-in owners.
+const pagesFolder = path.join(__dirname, "pages");
+
+app.get("/dashboard", requireLoginPage, function (req, res) {
+  res.sendFile(path.join(pagesFolder, "dashboard.html"));
+});
 
 // Everything in /public (CSS, JS, home, login, register) is sent as is.
 app.use(express.static(path.join(__dirname, "public")));
