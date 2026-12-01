@@ -8,6 +8,7 @@ const express = require("express");
 const session = require("express-session");
 
 const authRoutes = require("./routes/auth");
+const publicRoutes = require("./routes/public");
 const { requireLoginPage } = require("./lib/auth-check");
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -51,6 +52,9 @@ app.use(express.static(path.join(__dirname, "public")));
 
 //account routes, e.g. POST /api/auth/register
 app.use("/api/auth", authRoutes);
+
+// Customer side, no login needed, e.g. POST /api/public/demo-plumbing/requests
+app.use("/api/public", publicRoutes);
 
 app.listen(PORT, function () {
   console.log(`SlotCraft running at http://localhost:${PORT}`);
