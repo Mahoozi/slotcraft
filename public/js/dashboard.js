@@ -81,7 +81,7 @@ function buildRow(request) {
 
   const statusCell = addCell(row, "");
   const badge = document.createElement("span");
-  badge.className = "status status-" + request.status.toLowerCase(); // e.g. "status status-new"
+  badge.className = "tag tag-" + request.status.toLowerCase(); // e.g. "tag tag-new"
   badge.textContent = request.status;
   statusCell.appendChild(badge);
 
