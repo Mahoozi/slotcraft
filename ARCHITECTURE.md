@@ -1,0 +1,236 @@
+# SlotCraft architecture
+
+The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Changing anything in this document needs both of us to agree.
+
+- **Team:** Yousif (`Mahoozi`) and Franko (François Moubarak)
+- **Stack:** HTML, CSS and plain JavaScript in the browser; Node.js and Express on the server, with `express-session` and `bcryptjs`. Data is stored in JSON files, not a database. There is no front-end framework and no build step.
+
+## 1. Folder layout
+
+Owner column: **Y** = Yousif, **F** = Franko. **Shared (Y)** or **Shared (F)** means both of us change the file, and the person named is the primary owner.
+
+```
+slotcraft/
+├─ server.js              Y          app setup, page routes, API mounts, 404 + error handler
+├─ package.json           Y          scripts: start, start:prod, seed, test
+├─ .env.example           Y          every environment variable, with a safe example value
+├─ .gitignore             Y
+├─ README.md              Y
+├─ ARCHITECTURE.md        Y          (section 6, design system: F)
+├─ lib/                              server logic; only auth-check.js knows about req/res
+│  ├─ store.js            Y          the ONLY code that reads/writes data/*.json
+│  ├─ validate.js         Y          server-side checks for every form
+│  └─ auth-check.js       F          login guards for API routes and pages
+├─ routes/                           one Express router per URL area
+│  ├─ auth.js             F          /api/auth: register, login, logout, me
+│  ├─ public.js           Y          /api/public: customer side, no login
+│  └─ requests.js         Shared (Y) /api/requests: the owner's CRUD (F writes GET, Y writes POST/PUT/DELETE)
+├─ pages/                            HTML sent by a route (not public static files)
+│  ├─ dashboard.html      Shared (F) login required (Y adds the table markup)
+│  ├─ request.html        Y          the public page for every business, /r/:slug
+│  └─ 404.html            Y
+├─ public/                           sent as-is by express.static
+│  ├─ index.html          F
+│  ├─ login.html          Y
+│  ├─ register.html       Y
+│  ├─ css/style.css       F          the ONLY stylesheet; design tokens at the top
+│  └─ js/
+│     ├─ common.js        Shared (F) helpers every page loads first
+│     ├─ register.js      Y
+│     ├─ login.js         Y
+│     ├─ request.js       Y
+│     └─ dashboard.js     Shared (F) table part by Y, then filters/editor by F
+├─ scripts/seed.js        F          fake demo data (npm run seed)
+├─ tests/                            automated tests (npm test)
+│  ├─ helpers.js          Y          starts the app on a free port with a temporary data folder
+│  ├─ public.test.js      Y
+│  ├─ requests.test.js    Y
+│  └─ auth.test.js        F
+├─ AI-USE.md, AI-LOG.md   team notes, edited only by us by hand
+└─ data/                  created at runtime, git-ignored, never committed
+```
+
+### What goes where
+
+- **Rules and checks** go in `lib/`. A route only calls them.
+- **New API endpoints** go in the router for their URL area. Don't create a new router unless it's a new URL area.
+- **A page anyone can open** goes in `public/`.
+- **A page that needs a route** goes in `pages/`. That covers a login check (`dashboard.html`) or a URL with a variable in it (`request.html`).
+- **Page scripts:** each page has one script in `public/js/`, named after the page. Helpers used by two or more pages go in `common.js`.
+- **Styles** all go in `public/css/style.css`. No `<style>` blocks and no `style=""` attributes.
+- **We are not adding** `components/`, `services/`, `models/` or `state/` folders. Without a build step or templating they would be empty layers.
+
+## 2. Shared interfaces
+
+These can only change if both of us agree, in the same PR.
+
+**Data model.** See the README for the full shape.
+- `users.json`: `{ id, name, email, businessName, slug, passwordHash, createdAt }`
+- `requests.json`: `{ id, ownerId, reference, customerName, email, phone, trade, problem, preferredDate, status, notes, createdAt, updatedAt }`
+
+**Lists:**
+- `TRADES = ["Plumbing", "HVAC", "Not sure"]`
+- `STATUSES = ["New", "Contacted", "Scheduled", "Completed"]`
+
+**API answers:**
+- **Success** is JSON.
+- **An error** is JSON `{ errors: ["message", ...] }` with the right status:
+
+  | Status | Meaning |
+  |---|---|
+  | 400 | bad input |
+  | 401 | not logged in |
+  | 404 | not found, or not yours |
+  | 413 | body too large |
+  | 500 | server error |
+
+**Browser side:**
+- Pages call the server only through `sendToServer(method, url, data)`. It never throws and always returns `{ ok, status, data }`.
+- Errors are shown with `errorsFrom(result)` and `showMessages(boxId, messages, kind)`.
+
+**Identity:**
+- The owner id always comes from `req.session.userId`, never from the browser.
+- A customer's request gets its owner from the URL slug and always starts with status `New`.
+
+**Dependencies:** no new npm packages unless we both agree. The tests use Node's built-in `node:test` and `fetch`.
+
+### Values copied on purpose
+
+Some values exist in more than one place because there is no build step to share them. If you change one copy, change all of them in the same PR.
+
+| Value | Copies | Coordinates |
+|---|---|---|
+| Email and phone patterns | `lib/validate.js` (the real check), `public/js/common.js` (instant feedback) | Yousif |
+| `TRADES` / `STATUSES` | `lib/validate.js`, `public/js/dashboard.js`, the `<option>` lists in `request.html` and `dashboard.html` | Yousif |
+| Header and footer markup | every HTML page (canonical version in section 6) | Franko |
+
+## 3. Coding rules
+
+### Names
+- **Files and folders:** `kebab-case` (`auth-check.js`, `request.html`).
+- **JS functions and variables:** `camelCase` (`loadRequests`, `editingId`).
+- **Fixed lists:** `UPPER_SNAKE` (`TRADES`).
+- **HTML ids and CSS classes:** `kebab-case` (`preferred-date`, `.button-danger`).
+
+### Imports
+Order: Node built-ins, then npm packages, then our files.
+
+```js
+const path = require("path");
+const express = require("express");
+const store = require("../lib/store");
+```
+
+### Functions
+- One job each, about 40 lines at most.
+- Check `common.js` and `lib/` for an existing helper before writing a new one.
+
+### Errors
+- **Routes:** check the input first and return early with an error status.
+- **Unexpected errors:** go to the error handler in `server.js`. The server must never crash on bad input.
+- **Browser:** shows every error in the page's message box, never only in the console.
+
+### Security
+- Show user text with `textContent`, **never `innerHTML`**.
+- Passwords are stored only as bcrypt hashes.
+- Secrets live only in `.env`.
+
+### Comments
+- A 1–2 line header at the top of each file.
+- Short comments that explain *why*, not *what*.
+- No references to lectures, slides or course sections.
+
+### Config
+- `process.env` is read only in `server.js` and `lib/store.js`.
+- Every variable is listed in `.env.example`.
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | port the server listens on |
+| `SESSION_SECRET` | signs the session cookie |
+| `NODE_ENV` | `production` turns on production mode |
+| `DATA_DIR` | optional; the tests set it to a temporary folder |
+
+### Tests
+- Files go in `tests/*.test.js`, run with `npm test`.
+- Tests never touch the real `data/` folder.
+
+### The app must run after every commit
+Before every commit, `npm start` must work and the page you changed must work in the browser.
+
+## 4. Git workflow
+
+1. **Start each task from an up-to-date `main`:**
+   ```bash
+   git switch main
+   git pull
+   git switch -c yousif/A-04-request-page   # or franko/B-01-live-helpers
+   ```
+2. **Make several small commits** on the branch, each with a clear message, then push the branch:
+   ```bash
+   git push -u origin <branch>
+   ```
+3. **Open a pull request:**
+   ```bash
+   gh pr create --fill
+   ```
+   The other person reads it, runs `npm start` and `npm test`, and approves.
+4. **Merge with "Create a merge commit".** Never squash or rebase-merge: every small commit and its author has to stay in the history.
+5. **After the merge,** both of us run `git switch main` and then `git pull` before starting the next task.
+6. **Shared files:**
+   - Don't edit a shared file while the other person has an open PR that touches it.
+   - Small handoffs, such as adding a route mount to `server.js`, go in the PR of the task that needs them.
+7. **Conflicts:** the primary owner of the file resolves them.
+8. **Forbidden:** `push --force`, rebasing a branch that's already pushed, and `reset --hard` on shared work.
+9. **Never commit** `.env`, `node_modules/` or `data/`.
+
+## 5. Ownership summary
+
+| | Yousif | Franko |
+|---|---|---|
+| **Only this person edits** | `server.js`, `package.json`, `.env.example`, `.gitignore`, `README.md`, `lib/store.js`, `lib/validate.js`, `routes/public.js`, `pages/request.html`, `pages/404.html`, `public/login.html`, `public/register.html`, `public/js/register.js`, `public/js/login.js`, `public/js/request.js`, `tests/helpers.js`, `tests/public.test.js`, `tests/requests.test.js` | `public/css/style.css`, `public/index.html`, `lib/auth-check.js`, `routes/auth.js`, `scripts/seed.js`, `tests/auth.test.js`, `DEMO-GUIDE.md` |
+| **Shared, this person is primary** | `routes/requests.js` | `public/js/common.js`, `public/js/dashboard.js`, `pages/dashboard.html` |
+| **Leave as is** | `AI-USE.md`, `AI-LOG.md` (team notes, edited by hand only) | same |
+
+If you need a change in a file the other person owns, ask them, or agree on it in your PR description before you make it.
+
+## 6. Design system (owned by Franko)
+
+Franko writes the final palette, type and component list here in task B-05. Until then, these rules apply.
+
+### Tokens
+- Every colour, font size, space, radius and shadow is a CSS custom property in `:root` at the top of `style.css`.
+- No hex colours anywhere else.
+
+### Order of `style.css`
+1. tokens
+2. base (body, headings, links)
+3. layout (header, main, footer, grids)
+4. components: button, card, field, message, badge, table, totals, empty state, busy state
+5. page-specific rules
+
+### Reuse
+Check this section for an existing component class before adding a new one.
+
+### Hidden elements
+We hide things with the HTML `hidden` attribute, so CSS must **never** set `display` on `.message`, `#editor` or any element we toggle with `hidden`.
+
+### Accessibility
+- A visible focus ring.
+- Tap targets of at least 44 px.
+- Every input has a `<label for>`.
+- Colour is never the only signal.
+- Animations respect `prefers-reduced-motion`.
+
+### Responsive
+- Mobile-first.
+- Nothing may overflow at 360 px wide.
+- The dashboard table scrolls inside its own box.
+
+### Canonical header and footer
+Franko fills this in in B-05. Every page copies it exactly.
+
+```html
+<!-- header -->
+<!-- footer -->
+```
