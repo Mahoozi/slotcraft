@@ -18,6 +18,7 @@ async function logIn(event) {
   }
   if (errors.length > 0) {
     showMessages("login-message", errors, "error");
+    document.getElementById("login-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
 
@@ -30,6 +31,7 @@ async function logIn(event) {
 
   if (!result.ok) {
     showMessages("login-message", errorsFrom(result), "error");
+    document.getElementById("login-message").focus();
     return;
   }
   window.location.href = "/dashboard";

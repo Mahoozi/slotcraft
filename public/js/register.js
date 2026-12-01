@@ -30,6 +30,7 @@ async function register(event) {
   }
   if (errors.length > 0) {
     showMessages("register-message", errors, "error");
+    document.getElementById("register-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
 
@@ -47,6 +48,7 @@ async function register(event) {
 
   if (!result.ok) {
     showMessages("register-message", errorsFrom(result), "error");
+    document.getElementById("register-message").focus();
     return;
   }
   window.location.href = "/dashboard"; // the server already logged us in

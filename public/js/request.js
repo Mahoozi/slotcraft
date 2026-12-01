@@ -11,6 +11,7 @@ async function loadBusiness() {
   if (!result.ok) {
     document.getElementById("form-section").hidden = true;
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("page-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
   // textContent: the name is shown as text, even if it contains < or >.
@@ -26,6 +27,7 @@ async function submitRequest(event) {
   const errors = checkAllCustomerFields(false);
   if (errors.length > 0) {
     showMessages("form-message", errors, "error");
+    document.getElementById("form-message").focus();
     return;
   }
 
@@ -43,6 +45,7 @@ async function submitRequest(event) {
 
   if (!result.ok) {
     showMessages("form-message", errorsFrom(result), "error");
+    document.getElementById("form-message").focus();
     return;
   }
 
