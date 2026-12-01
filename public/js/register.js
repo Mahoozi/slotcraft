@@ -34,7 +34,8 @@ async function register(event) {
   }
 
   const button = document.getElementById("register-button");
-  button.disabled = true;
+  button.disabled = true; // no double clicks while we wait
+  button.setAttribute("aria-busy", "true"); // busy style + announced by screen readers
   const result = await sendToServer("POST", "/api/auth/register", {
     name: name,
     businessName: businessName,
@@ -42,6 +43,7 @@ async function register(event) {
     password: password,
   });
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("register-message", errorsFrom(result), "error");

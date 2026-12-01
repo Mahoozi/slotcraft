@@ -23,8 +23,10 @@ async function logIn(event) {
 
   const button = document.getElementById("login-button");
   button.disabled = true; // no double clicks while we wait
+  button.setAttribute("aria-busy", "true"); // shows the busy style, and screen readers announce it
   const result = await sendToServer("POST", "/api/auth/login", { email: email, password: password });
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("login-message", errorsFrom(result), "error");

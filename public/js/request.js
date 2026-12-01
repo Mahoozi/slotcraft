@@ -32,12 +32,14 @@ async function submitRequest(event) {
   // 2. Send it. The server checks everything again.
   const button = document.getElementById("submit-button");
   button.disabled = true; // no double submits while we wait
+  button.setAttribute("aria-busy", "true"); // busy style + announced by screen readers
   const result = await sendToServer(
     "POST",
     "/api/public/" + encodeURIComponent(slug) + "/requests",
     readCustomerFields()
   );
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("form-message", errorsFrom(result), "error");
