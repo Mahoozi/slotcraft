@@ -56,6 +56,12 @@ app.get("/dashboard", requireLoginPage, function (req, res) {
   res.sendFile(path.join(pagesFolder, "dashboard.html"));
 });
 
+// Every business has a public page at /r/<its-slug>, e.g. /r/rapid-plumbing.
+// The same HTML file is used for all of them; its script reads the slug.
+app.get("/r/:slug", function (req, res) {
+  res.sendFile(path.join(pagesFolder, "request.html"));
+});
+
 // Everything in /public (CSS, JS, home, login, register) is sent as is.
 app.use(express.static(path.join(__dirname, "public")));
 

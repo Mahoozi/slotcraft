@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request service | SlotCraft</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">SlotCraft</a>
+    </div>
+  </header>
+
+  <main class="narrow">
+    <h1>Request service from <span id="business-name">this business</span></h1>
+
+    <div id="page-message" class="message" role="alert" hidden></div>
+
+    <!-- Shown while the form is in use -->
+    <section id="form-section" class="card">
+      <p class="muted">Describe the problem and we will contact you to book a visit. Fields marked * are required.</p>
+
+      <form novalidate onsubmit="submitRequest(event)">
+        <div id="form-message" class="message" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="name">Your name *</label>
+          <input id="name" type="text" autocomplete="name" maxlength="60" required
+                 aria-describedby="name-error" onblur="liveCheck('name', false)" oninput="liveCheckIfInvalid('name', false)">
+          <p id="name-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input id="email" type="email" autocomplete="email" maxlength="100" required
+                 aria-describedby="email-error" onblur="liveCheck('email', false)" oninput="liveCheckIfInvalid('email', false)">
+          <p id="email-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone * <span class="hint">(like 514-848-2424)</span></label>
+          <input id="phone" type="tel" autocomplete="tel" maxlength="12" placeholder="514-848-2424" required
+                 aria-describedby="phone-error" onblur="liveCheck('phone', false)" oninput="liveCheckIfInvalid('phone', false)">
+          <p id="phone-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="trade">What kind of problem? *</label>
+          <select id="trade" required aria-describedby="trade-error"
+                  onblur="liveCheck('trade', false)" onchange="liveCheckIfInvalid('trade', false)">
+            <option value="">Choose one</option>
+            <option value="Plumbing">Plumbing (pipes, drains, water heater)</option>
+            <option value="HVAC">HVAC (heating, cooling, ventilation)</option>
+            <option value="Not sure">Not sure</option>
+          </select>
+          <p id="trade-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="preferred-date">Preferred date <span class="hint">(optional)</span></label>
+          <input id="preferred-date" type="date" aria-describedby="preferred-date-error"
+                 onblur="liveCheck('preferred-date', false)" oninput="liveCheckIfInvalid('preferred-date', false)">
+          <p id="preferred-date-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="problem">Describe the problem *</label>
+          <textarea id="problem" maxlength="500" required aria-describedby="problem-count problem-error"
+                    onblur="liveCheck('problem', false)" oninput="updateProblemCounter(); liveCheckIfInvalid('problem', false)"></textarea>
+          <p id="problem-count" class="counter">0 / 500</p>
+          <p id="problem-error" class="field-error"></p>
+        </div>
+
+        <button id="submit-button" type="submit">Send request</button>
+      </form>
+    </section>
+
+    <!-- Shown after a successful submit -->
+    <section id="success-section" class="card" hidden>
+      <h2>Thank you, your request was sent!</h2>
+      <p>Your reference number is <strong id="reference"></strong>. Keep it in case you call us.</p>
+      <p>We will contact you soon to book a visit.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Powered by SlotCraft.</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/request.js"></script>
+</body>
+</html>

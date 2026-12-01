@@ -36,6 +36,12 @@ test("GET business name for a real slug", async function () {
   assert.deepStrictEqual(result.data, { businessName: "Test Plumbing" });
 });
 
+test("the public page /r/<slug> is served", async function () {
+  const result = await server.request("GET", "/r/" + slug);
+  assert.strictEqual(result.status, 200);
+  assert.match(result.data, /id="form-section"/);
+});
+
 test("unknown slug gives 404", async function () {
   const result = await server.request("GET", "/api/public/no-such-business");
   assert.strictEqual(result.status, 404);
