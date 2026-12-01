@@ -8,7 +8,7 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="header-inner">
+    <div class="header-inner header-wide">
       <a class="brand" href="/">SlotCraft</a>
       <nav aria-label="Main">
         <ul>
@@ -19,13 +19,37 @@
     </div>
   </header>
 
-  <main>
-    <h1>Never miss a service call again</h1>
-    <p>
-      SlotCraft is an online receptionist for small plumbing and HVAC businesses.
-      Customers describe their problem on your public page, at any hour.
-      You see every request on one dashboard and move it from <em>New</em> to <em>Completed</em>.
-    </p>
+  <main class="wide">
+    <div class="hero">
+      <div>
+        <h1>Never miss a service call again</h1>
+        <p class="lead">
+          SlotCraft is an online receptionist for small plumbing and HVAC businesses.
+          Customers describe their problem on your public page, at any hour.
+          You see every request on one dashboard and move it from <em>New</em> to <em>Completed</em>.
+        </p>
+        <p>
+          <a class="button" href="/register.html">Create an account</a>
+          <a class="button button-secondary" href="/r/rapid-plumbing">Try a demo page</a>
+        </p>
+      </div>
+
+      <!-- An example of what lands on the owner's dashboard (fake data). -->
+      <figure class="sample-ticket">
+        <p class="sample-ticket-top"><strong>Sam Example</strong> <span class="tag tag-new">New</span></p>
+        <p>Kitchen sink drains very slowly and smells bad.</p>
+        <p class="muted">Plumbing, preferred date Dec 2</p>
+        <p class="ref-stub">6DD76FA6</p>
+        <figcaption class="muted">A new request, as you see it on your dashboard.</figcaption>
+      </figure>
+    </div>
+
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>You create an account and get your own public page, like <a href="/r/rapid-plumbing">/r/rapid-plumbing</a>.</li>
+      <li>Customers open it, describe the problem and get a reference number. No account needed.</li>
+      <li>You see the request on your dashboard, call back, and move it to <em>Scheduled</em>, then <em>Completed</em>.</li>
+    </ol>
 
     <div class="home-grid">
       <section class="card" aria-labelledby="customers-heading">
