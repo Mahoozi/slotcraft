@@ -196,41 +196,129 @@ If you need a change in a file the other person owns, ask them, or agree on it i
 
 ## 6. Design system (owned by Franko)
 
-Franko writes the final palette, type and component list here in task B-05. Until then, these rules apply.
+### Direction: "service ticket"
+
+SlotCraft looks like a tradesperson's work order. Each request is a **job ticket**, its reference number is printed like a **ticket stub**, and its status is a **tag**, like the ones hung on a valve. The boldness goes into those two things (the stub and the tags); everything else stays quiet: one system font, lots of space, big tap targets for phones.
+
+Checked against "generic" looks: no cream background, no terracotta or copper, no gradients, no all-caps labels, and not every block is a rounded card. Cards are only for forms and tickets.
 
 ### Tokens
-- Every colour, font size, space, radius and shadow is a CSS custom property in `:root` at the top of `style.css`.
-- No hex colours anywhere else.
+
+All of these live in `:root` at the top of `style.css`. No hex colours anywhere else.
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `--color-paper` | `#F2F3EF` | page background | |
+| `--color-surface` | `#FFFFFF` | cards, tickets, inputs | |
+| `--color-ink` | `#1B2430` | text, header band | 14.0:1 on paper |
+| `--color-muted` | `#56616D` | hints, secondary text | 5.7:1 on paper |
+| `--color-line` | `#C9CED4` | card and table borders (decorative) | |
+| `--color-line-strong` | `#8A949E` | input borders | 3.1:1 on white |
+| `--color-action` | `#0B5D4B` | primary buttons, links ("valve green") | white on it 7.8:1 |
+| `--color-action-dark` | `#084536` | hover on action | |
+| `--color-signal` | `#F5C518` | reference stub, "New" tag edge ("signal yellow") | ink on it 9.6:1 |
+| `--color-danger` | `#B3261E` | delete button, errors | white on it 6.5:1 |
+| `--color-danger-tint` | `#FBE9E7` | error message background | |
+| `--color-success-tint` | `#D5EDE5` | success message background | |
+
+**Status tags** (text on tint, all above 6:1):
+
+| Status | Text | Background |
+|---|---|---|
+| New | `--color-ink` | `#FCE7A2` |
+| Contacted | `#1A4E8A` | `#DCE8F6` |
+| Scheduled | `--color-action` | `#D5EDE5` |
+| Completed | `#3F4954` | `#E4E7EA` |
+
+Colour is never the only signal: every tag also shows the status word.
+
+**Type.** One family, the system font (no download, no CDN):
+`--font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;`
+Numbers (references, totals, dates) use `font-variant-numeric: tabular-nums` so they line up.
+
+| Token | Size | Use |
+|---|---|---|
+| `--text-sm` | `0.875rem` | hints, tags, footer |
+| `--text-md` | `1rem` | body (line-height 1.5) |
+| `--text-lg` | `1.25rem` | h2 |
+| `--text-xl` | `1.75rem` | h1 (weight 700, line-height 1.2) |
+| `--text-ref` | `2rem` | the reference number on the stub |
+
+Body text lines stay under about 70 characters (`max-width: 40rem` on text blocks).
+
+**Space** (multiples of 4 px): `--space-1: 0.25rem`, `--space-2: 0.5rem`, `--space-3: 0.75rem`, `--space-4: 1rem`, `--space-6: 1.5rem`, `--space-8: 2rem`, `--space-12: 3rem`.
+
+**Shape:** `--radius-control: 6px` (buttons, inputs, tags), `--radius-card: 10px` (cards, tickets). One shadow only, for tickets: `--shadow-ticket: 0 1px 0 var(--color-line)`.
 
 ### Order of `style.css`
 1. tokens
-2. base (body, headings, links)
+2. base (body, headings, links, focus)
 3. layout (header, main, footer, grids)
-4. components: button, card, field, message, badge, table, totals, empty state, busy state
+4. components: button, card, field, message, tag, ticket stub, table, totals, empty state, busy state
 5. page-specific rules
+6. `@media` blocks (wider screens, reduced motion)
 
-### Reuse
-Check this section for an existing component class before adding a new one.
+### Components
+
+Check this list before adding a new class.
+
+| Class | What it is |
+|---|---|
+| `.site-header`, `.header-inner`, `.brand` | ink band at the top, white text |
+| `.site-footer` | small muted line at the bottom |
+| `main`, `main.narrow`, `main.wide` | page widths: 40rem, 30rem (forms), 72rem (dashboard) |
+| `.card` | white box with a line border, for forms and home sections |
+| `.field`, `label`, `.hint`, `.field-error`, `.counter` | one form field: label, input, hint, error text, character counter |
+| `.button` | primary action, valve green, at least 44 px tall |
+| `.button-secondary` | outlined, for less important actions |
+| `.button-danger` | red, for delete |
+| `.button-small` | compact button inside table rows (still 44 px tap area on phones) |
+| `.button-link` | a button that looks like a link (Log out) |
+| `.message.error`, `.message.success` | the message box above a form |
+| `.tag`, `.tag-new`, `.tag-contacted`, `.tag-scheduled`, `.tag-completed` | status tag |
+| `.ref-stub` | the reference number shown like a torn ticket stub (dashed top edge, signal-yellow left edge, big tabular digits) |
+| `.table-wrap`, `table` | dashboard table; scrolls inside its own box on phones |
+| `.totals` | the counts per status above the table |
+| `.empty` | the "nothing here yet" box, with one action |
+| `[aria-busy="true"]` | button or list while waiting for the server |
 
 ### Hidden elements
 We hide things with the HTML `hidden` attribute, so CSS must **never** set `display` on `.message`, `#editor` or any element we toggle with `hidden`.
 
 ### Accessibility
-- A visible focus ring.
+- Focus: `outline: 3px solid var(--color-ink); outline-offset: 2px;` on every link, button and input (white outline inside the dark header).
 - Tap targets of at least 44 px.
 - Every input has a `<label for>`.
-- Colour is never the only signal.
-- Animations respect `prefers-reduced-motion`.
+- Colour is never the only signal (tags show the word).
+- Motion: only one, the reference stub fading in after a customer sends a request. It is turned off under `prefers-reduced-motion: reduce`.
 
 ### Responsive
-- Mobile-first.
+- Mobile-first: phone rules first, wider layouts in `@media (min-width: 48rem)`.
 - Nothing may overflow at 360 px wide.
-- The dashboard table scrolls inside its own box.
+- The dashboard table scrolls inside `.table-wrap`.
 
 ### Canonical header and footer
-Franko fills this in in B-05. Every page copies it exactly.
+
+Every page copies this exactly. Only the `<nav>` links change per page.
 
 ```html
-<!-- header -->
-<!-- footer -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">SlotCraft</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/login.html">Log in</a></li>
+        <li><a href="/register.html">Create an account</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 ```
+
+```html
+<footer class="site-footer">
+  <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+</footer>
+```
+
+On the dashboard, the brand links to `/dashboard`, `.header-inner` also gets `header-wide`, and the nav (`aria-label="Account"`) holds only the Log out button. The customer page (`/r/:slug`) has no nav, because customers don't log in.
