@@ -63,6 +63,8 @@
           <li><span id="count-Scheduled" class="total-number">0</span> Scheduled</li>
           <li><span id="count-Completed" class="total-number">0</span> Completed</li>
         </ul>
+
+        <button type="button" onclick="startNew()">Add a request</button>
       </section>
 
       <!-- The list -->
@@ -79,6 +81,7 @@
                 <th scope="col">Trade</th>
                 <th scope="col">Status</th>
                 <th scope="col">Preferred date</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody id="request-rows"></tbody>
@@ -87,6 +90,83 @@
         <p id="empty-message" class="empty" hidden>No requests yet. Share your public page link with your customers.</p>
       </section>
     </div>
+
+    <!-- Add / edit form. Hidden until "Add a request" or "Edit" is clicked. -->
+    <section id="editor" class="card" aria-labelledby="editor-heading" hidden>
+      <h2 id="editor-heading">Edit request</h2>
+
+      <form novalidate onsubmit="saveRequest(event)">
+        <div id="editor-message" class="message" role="alert" hidden></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Customer name</label>
+            <input id="name" type="text" maxlength="60" aria-describedby="name-error"
+                   onblur="liveCheck('name', true)" oninput="liveCheckIfInvalid('name', true)">
+            <p id="name-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" maxlength="100" aria-describedby="email-error"
+                   onblur="liveCheck('email', true)" oninput="liveCheckIfInvalid('email', true)">
+            <p id="email-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone <span class="hint">(like 514-848-2424)</span></label>
+            <input id="phone" type="tel" maxlength="12" aria-describedby="phone-error"
+                   onblur="liveCheck('phone', true)" oninput="liveCheckIfInvalid('phone', true)">
+            <p id="phone-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="trade">Trade</label>
+            <select id="trade" aria-describedby="trade-error"
+                    onblur="liveCheck('trade', true)" onchange="liveCheckIfInvalid('trade', true)">
+              <option value="">Choose one</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="HVAC">HVAC</option>
+              <option value="Not sure">Not sure</option>
+            </select>
+            <p id="trade-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="preferred-date">Preferred date <span class="hint">(optional, past dates allowed)</span></label>
+            <input id="preferred-date" type="date" aria-describedby="preferred-date-error"
+                   onblur="liveCheck('preferred-date', true)" oninput="liveCheckIfInvalid('preferred-date', true)">
+            <p id="preferred-date-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="field full-width">
+            <label for="problem">Problem</label>
+            <textarea id="problem" maxlength="500" aria-describedby="problem-count problem-error"
+                      onblur="liveCheck('problem', true)" oninput="updateProblemCounter(); liveCheckIfInvalid('problem', true)"></textarea>
+            <p id="problem-count" class="counter">0 / 500</p>
+            <p id="problem-error" class="field-error"></p>
+          </div>
+
+          <div class="field full-width">
+            <label for="notes">Private notes <span class="hint">(only you see these)</span></label>
+            <textarea id="notes" maxlength="500"></textarea>
+          </div>
+        </div>
+
+        <button id="save-button" type="submit">Save</button>
+        <button type="button" class="button-secondary" onclick="closeEditor()">Cancel</button>
+      </form>
+    </section>
   </main>
 
   <script src="/js/common.js"></script>

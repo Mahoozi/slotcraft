@@ -1,11 +1,12 @@
 // js/dashboard.js
-// The owner's dashboard (/dashboard): loads this owner's requests once, then searches,
-// filters and counts them in the browser.
+// The owner's dashboard (/dashboard): search, filter, add, edit and delete requests.
+// The requests are loaded once; searching and filtering happen in the browser.
 
 // Same list as the server (lib/validate.js).
 const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
 let allRequests = []; // every request of this owner, newest first
+let editingId = null; // null = adding a new request; otherwise the id being edited
 
 // If the session expired, go back to the login page.
 function goToLoginIfLoggedOut(result) {
@@ -146,7 +147,153 @@ function buildRow(request) {
     addCell(row, request.preferredDate);
   }
 
+  const actionsCell = addCell(row, "");
+  actionsCell.appendChild(
+    makeButton("Edit", "button-small button-secondary", "Edit request " + request.reference, function () {
+      startEdit(request.id);
+    })
+  );
+  actionsCell.appendChild(
+    makeButton("Delete", "button-small button-danger", "Delete request " + request.reference, function () {
+      deleteRequest(request.id);
+    })
+  );
+
   return row;
+}
+
+// A button for a table row. The label tells screen readers which request it acts on.
+function makeButton(text, className, label, whenClicked) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.className = className;
+  button.setAttribute("aria-label", label);
+  button.onclick = whenClicked;
+  return button;
+}
+
+function findRequest(id) {
+  for (const request of allRequests) {
+    if (request.id === id) {
+      return request;
+    }
+  }
+  return null;
+}
+
+// ---- Add / edit form ----
+
+// Puts a request's values in the form and shows it.
+function fillEditor(request) {
+  document.getElementById("name").value = request.customerName;
+  document.getElementById("email").value = request.email;
+  document.getElementById("phone").value = request.phone;
+  document.getElementById("trade").value = request.trade;
+  document.getElementById("preferred-date").value = request.preferredDate;
+  document.getElementById("status").value = request.status;
+  document.getElementById("problem").value = request.problem;
+  document.getElementById("notes").value = request.notes;
+
+  for (const fieldId of customerFieldIds) {
+    showFieldError(fieldId, ""); // clear old red messages
+  }
+  hideMessages("editor-message");
+  updateProblemCounter();
+
+  document.getElementById("editor").hidden = false;
+  document.getElementById("name").focus(); // jump to the form
+}
+
+function startNew() {
+  editingId = null;
+  document.getElementById("editor-heading").textContent = "Add a request";
+  fillEditor({
+    customerName: "", email: "", phone: "", trade: "", preferredDate: "",
+    status: "New", problem: "", notes: "",
+  });
+}
+
+function startEdit(id) {
+  const request = findRequest(id);
+  if (request === null) {
+    return;
+  }
+  editingId = id;
+  document.getElementById("editor-heading").textContent = "Edit request " + request.reference;
+  fillEditor(request);
+}
+
+function closeEditor() {
+  document.getElementById("editor").hidden = true;
+  editingId = null;
+}
+
+// Save: POST for a new request, PUT for an edited one.
+async function saveRequest(event) {
+  event.preventDefault();
+  hideMessages("editor-message");
+
+  // Quick checks in the browser (the owner may enter a past date). The server checks again.
+  const errors = checkAllCustomerFields(true);
+  const notes = valueOf("notes");
+  if (notes.length > 500) {
+    errors.push("Notes must be at most 500 characters.");
+  }
+  if (errors.length > 0) {
+    showMessages("editor-message", errors, "error");
+    return;
+  }
+
+  const data = readCustomerFields();
+  data.status = valueOf("status");
+  data.notes = notes;
+
+  const button = document.getElementById("save-button");
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true"); // spinner while we wait
+  let result;
+  if (editingId === null) {
+    result = await sendToServer("POST", "/api/requests", data);
+  } else {
+    result = await sendToServer("PUT", "/api/requests/" + encodeURIComponent(editingId), data);
+  }
+  button.disabled = false;
+  button.removeAttribute("aria-busy");
+
+  if (goToLoginIfLoggedOut(result)) return;
+  if (!result.ok) {
+    showMessages("editor-message", errorsFrom(result), "error");
+    return;
+  }
+
+  closeEditor();
+  showMessages("page-message", ["Request saved."], "success");
+  await loadRequests(); // reload so the table shows what the server saved
+}
+
+async function deleteRequest(id) {
+  const request = findRequest(id);
+  if (request === null) {
+    return;
+  }
+  const sure = confirm(`Delete the request from ${request.customerName}? This cannot be undone.`);
+  if (!sure) {
+    return;
+  }
+
+  const result = await sendToServer("DELETE", "/api/requests/" + encodeURIComponent(id));
+  if (goToLoginIfLoggedOut(result)) return;
+  if (!result.ok) {
+    showMessages("page-message", errorsFrom(result), "error");
+    return;
+  }
+
+  if (editingId === id) {
+    closeEditor();
+  }
+  showMessages("page-message", ["Request deleted."], "success");
+  await loadRequests();
 }
 
 // ---- Log out ----
