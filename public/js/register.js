@@ -30,11 +30,13 @@ async function register(event) {
   }
   if (errors.length > 0) {
     showMessages("register-message", errors, "error");
+    document.getElementById("register-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
 
   const button = document.getElementById("register-button");
-  button.disabled = true;
+  button.disabled = true; // no double clicks while we wait
+  button.setAttribute("aria-busy", "true"); // busy style + announced by screen readers
   const result = await sendToServer("POST", "/api/auth/register", {
     name: name,
     businessName: businessName,
@@ -42,9 +44,11 @@ async function register(event) {
     password: password,
   });
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("register-message", errorsFrom(result), "error");
+    document.getElementById("register-message").focus();
     return;
   }
   window.location.href = "/dashboard"; // the server already logged us in

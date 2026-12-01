@@ -11,6 +11,7 @@ async function loadBusiness() {
   if (!result.ok) {
     document.getElementById("form-section").hidden = true;
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("page-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
   // textContent: the name is shown as text, even if it contains < or >.
@@ -26,21 +27,25 @@ async function submitRequest(event) {
   const errors = checkAllCustomerFields(false);
   if (errors.length > 0) {
     showMessages("form-message", errors, "error");
+    document.getElementById("form-message").focus();
     return;
   }
 
   // 2. Send it. The server checks everything again.
   const button = document.getElementById("submit-button");
   button.disabled = true; // no double submits while we wait
+  button.setAttribute("aria-busy", "true"); // busy style + announced by screen readers
   const result = await sendToServer(
     "POST",
     "/api/public/" + encodeURIComponent(slug) + "/requests",
     readCustomerFields()
   );
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("form-message", errorsFrom(result), "error");
+    document.getElementById("form-message").focus();
     return;
   }
 

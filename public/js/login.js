@@ -18,16 +18,20 @@ async function logIn(event) {
   }
   if (errors.length > 0) {
     showMessages("login-message", errors, "error");
+    document.getElementById("login-message").focus(); // keyboard and screen reader users land on the errors
     return;
   }
 
   const button = document.getElementById("login-button");
   button.disabled = true; // no double clicks while we wait
+  button.setAttribute("aria-busy", "true"); // shows the busy style, and screen readers announce it
   const result = await sendToServer("POST", "/api/auth/login", { email: email, password: password });
   button.disabled = false;
+  button.removeAttribute("aria-busy");
 
   if (!result.ok) {
     showMessages("login-message", errorsFrom(result), "error");
+    document.getElementById("login-message").focus();
     return;
   }
   window.location.href = "/dashboard";

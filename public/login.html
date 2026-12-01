@@ -12,6 +12,7 @@
       <a class="brand" href="/">SlotCraft</a>
       <nav aria-label="Main">
         <ul>
+          <li><a href="/login.html" aria-current="page">Log in</a></li>
           <li><a href="/register.html">Create an account</a></li>
         </ul>
       </nav>
@@ -23,7 +24,7 @@
 
     <section class="card">
       <form novalidate onsubmit="logIn(event)">
-        <div id="login-message" class="message" role="alert" hidden></div>
+        <div id="login-message" class="message" role="alert" tabindex="-1" hidden></div>
 
         <div class="field">
           <label for="email">Email</label>
@@ -35,12 +36,16 @@
           <input id="password" type="password" autocomplete="current-password" maxlength="72" required>
         </div>
 
-        <button id="login-button" type="submit">Log in</button>
+        <button id="login-button" class="button" type="submit">Log in</button>
       </form>
     </section>
 
     <p>No account yet? <a href="/register.html">Create one</a>.</p>
   </main>
+
+  <footer class="site-footer">
+    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+  </footer>
 
   <script src="/js/common.js"></script>
   <script src="/js/login.js"></script>

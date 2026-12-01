@@ -16,14 +16,14 @@
   <main class="narrow">
     <h1>Request service from <span id="business-name">this business</span></h1>
 
-    <div id="page-message" class="message" role="alert" hidden></div>
+    <div id="page-message" class="message" role="alert" tabindex="-1" hidden></div>
 
     <!-- Shown while the form is in use -->
     <section id="form-section" class="card">
       <p class="muted">Describe the problem and we will contact you to book a visit. Fields marked * are required.</p>
 
       <form novalidate onsubmit="submitRequest(event)">
-        <div id="form-message" class="message" role="alert" hidden></div>
+        <div id="form-message" class="message" role="alert" tabindex="-1" hidden></div>
 
         <div class="field">
           <label for="name">Your name *</label>
@@ -73,20 +73,21 @@
           <p id="problem-error" class="field-error"></p>
         </div>
 
-        <button id="submit-button" type="submit">Send request</button>
+        <button id="submit-button" class="button" type="submit">Send request</button>
       </form>
     </section>
 
     <!-- Shown after a successful submit -->
     <section id="success-section" class="card" hidden>
       <h2>Thank you, your request was sent!</h2>
-      <p>Your reference number is <strong id="reference"></strong>. Keep it in case you call us.</p>
-      <p>We will contact you soon to book a visit.</p>
+      <p>Your reference number:</p>
+      <p id="reference" class="ref-stub"></p>
+      <p>Keep it in case you call us. We will contact you soon to book a visit.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Powered by SlotCraft.</p>
+    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
   </footer>
 
   <script src="/js/common.js"></script>
