@@ -11,21 +11,29 @@ const authRoutes = require("./routes/auth");
 const publicRoutes = require("./routes/public");
 const { requireLoginPage } = require("./lib/auth-check");
 
+// "npm run start:prod" passes --production: no debug output, and a real secret is required.
+const isProduction =
+  process.env.NODE_ENV === "production" || process.argv.includes("--production");
+
 const PORT = Number(process.env.PORT) || 3000;
 
-//the secret signs the session cookie. It comes from .env, never from the code.
+// The secret signs the session cookie. It comes from .env, never from the code.
 let sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret) {
+  if (isProduction) {
+    console.error("SESSION_SECRET is missing. Add it to your .env file.");
+    process.exit(1);
+  }
   sessionSecret = "development-only-secret";
   console.warn("Warning: SESSION_SECRET is not set; using a development-only secret.");
 }
 
 const app = express();
 
-//turns the JSON the browser sends into req.body.
-app.use(express.json());
+// Turns the JSON the browser sends into req.body. Bodies over 20 kb are rejected.
+app.use(express.json({ limit: "20kb" }));
 
-// he browser only gets a random session id in a cookie;
+// The browser only gets a random session id in a cookie;
 // the user id itself stays on the server.
 app.use(
   session({
@@ -50,11 +58,35 @@ app.get("/dashboard", requireLoginPage, function (req, res) {
 // Everything in /public (CSS, JS, home, login, register) is sent as is.
 app.use(express.static(path.join(__dirname, "public")));
 
-//account routes, e.g. POST /api/auth/register
+// Account routes, e.g. POST /api/auth/register
 app.use("/api/auth", authRoutes);
 
 // Customer side, no login needed, e.g. POST /api/public/demo-plumbing/requests
 app.use("/api/public", publicRoutes);
+
+// Nothing above matched: JSON for API calls, a friendly page for everything else.
+app.use("/api", function (req, res) {
+  res.status(404).json({ errors: ["Not found."] });
+});
+app.use(function (req, res) {
+  res.status(404).sendFile(path.join(pagesFolder, "404.html"));
+});
+
+// Error handler: Express sends every thrown error here.
+// It needs all 4 parameters so Express knows it handles errors.
+// eslint-disable-next-line no-unused-vars
+app.use(function (error, req, res, next) {
+  if (error.type === "entity.parse.failed") {
+    return res.status(400).json({ errors: ["The data sent was not valid JSON."] });
+  }
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ errors: ["The data sent was too large."] });
+  }
+  if (!isProduction) {
+    console.error(error); // details stay on the developer's screen, never sent to the browser
+  }
+  res.status(500).json({ errors: ["Something went wrong on the server. Please try again."] });
+});
 
 app.listen(PORT, function () {
   console.log(`SlotCraft running at http://localhost:${PORT}`);
