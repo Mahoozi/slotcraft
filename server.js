@@ -9,6 +9,7 @@ const session = require("express-session");
 
 const authRoutes = require("./routes/auth");
 const publicRoutes = require("./routes/public");
+const requestRoutes = require("./routes/requests");
 const { requireLoginPage } = require("./lib/auth-check");
 
 // "npm run start:prod" passes --production: no debug output, and a real secret is required.
@@ -63,6 +64,7 @@ app.use("/api/auth", authRoutes);
 
 // Customer side, no login needed, e.g. POST /api/public/demo-plumbing/requests
 app.use("/api/public", publicRoutes);
+app.use("/api/requests", requestRoutes); // the owner's dashboard data, login required
 
 // Nothing above matched: JSON for API calls, a friendly page for everything else.
 app.use("/api", function (req, res) {
