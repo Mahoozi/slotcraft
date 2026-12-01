@@ -1,68 +1,125 @@
 /* css/style.css
-   One external style sheet for every page (Chapter 3, Section 3.1.3).
+   The only stylesheet. "Service ticket" design (ARCHITECTURE.md section 6), mobile first. */
 
-   Mobile first (Section 3.9): the rules at the top are for phones.
-   The @media blocks at the bottom add the wider layouts.
+/* Never set "display" on elements we show and hide with the hidden attribute
+   (.card, .message, .empty): it would stop "hidden" from working. */
 
-   Rules we follow (Section 3.10): no !important, no id selectors,
-   no vendor prefixes, rem units for spacing.
+/* ---------- 1. Tokens ---------- */
+:root {
+  --color-paper: #f2f3ef;
+  --color-surface: #ffffff;
+  --color-ink: #1b2430;
+  --color-muted: #56616d;
+  --color-line: #c9ced4;
+  --color-line-strong: #8a949e;
+  --color-action: #0b5d4b;
+  --color-action-dark: #084536;
+  --color-signal: #f5c518;
+  --color-danger: #b3261e;
+  --color-danger-dark: #8c1d17;
+  --color-danger-tint: #fbe9e7;
+  --color-success-tint: #d5ede5;
 
-   Note: we hide things with the HTML "hidden" attribute. That only works if
-   CSS does not give the same element a "display" value, so the elements we
-   hide (.message, #editor, sections) never get one here. */
+  /* Status tags: text and background */
+  --tag-new-text: #1b2430;
+  --tag-new-bg: #fce7a2;
+  --tag-contacted-text: #1a4e8a;
+  --tag-contacted-bg: #dce8f6;
+  --tag-scheduled-text: #0b5d4b;
+  --tag-scheduled-bg: #d5ede5;
+  --tag-completed-text: #3f4954;
+  --tag-completed-bg: #e4e7ea;
 
-/* Width includes padding and border (Section 3.8, box model). */
-*, *::before, *::after {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-ref: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --shadow-ticket: 0 1px 0 var(--color-line);
+  --tap: 2.75rem; /* 44 px, the smallest comfortable tap target */
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 100%;
+  font-family: var(--font);
+  font-size: var(--text-md);
   line-height: 1.5;
-  color: #1f2933;
-  background-color: #f4f6f8;
-}
-
-a {
-  color: #1d4e89;
-}
-
-a:hover {
-  color: #0b2e59;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
 }
 
 h1 {
-  font-size: 1.6rem;
-  line-height: 1.25;
-  margin: 0.5rem 0 1rem;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: var(--space-2) 0 var(--space-4);
 }
 
 h2 {
-  font-size: 1.25rem;
-  margin-top: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  margin: 0 0 var(--space-3);
 }
 
 h3 {
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
+  font-size: var(--text-md);
+  margin: 0 0 var(--space-2);
+}
+
+/* Keep lines of text short enough to read comfortably. */
+p,
+li {
+  max-width: 40rem;
+}
+
+a {
+  color: var(--color-action);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-action-dark);
+}
+
+/* One clear focus ring for keyboard users, everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .muted,
 .hint {
-  color: #52606d;
+  color: var(--color-muted);
 }
 
 .hint {
   font-weight: normal;
 }
 
-/* ---------- Header and footer ---------- */
+/* ---------- 3. Layout ---------- */
 .site-header {
-  background-color: #1d4e89;
-  color: #ffffff;
-  padding: 0.75rem 1rem;
+  background-color: var(--color-ink);
+  color: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
 }
 
 .header-inner {
@@ -71,82 +128,110 @@ h3 {
 }
 
 .header-wide {
-  max-width: 75rem;
+  max-width: 72rem;
 }
 
-.site-header a {
-  color: #ffffff;
+.site-header a,
+.site-header .button-link {
+  color: var(--color-surface);
+}
+
+/* On the dark header, the focus ring is white. */
+.site-header :focus-visible {
+  outline-color: var(--color-surface);
 }
 
 .brand {
-  font-size: 1.25rem;
-  font-weight: bold;
+  font-size: var(--text-lg);
+  font-weight: 700;
   text-decoration: none;
 }
 
 .site-header nav ul {
   list-style: none;
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
 }
 
 .site-header nav li {
   display: inline-block;
-  margin-right: 1rem;
+  margin-right: var(--space-4);
+}
+
+/* Header links are padded so they are easy to tap. */
+.site-header nav a {
+  display: inline-block;
+  padding: var(--space-2) 0;
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+}
+
+main.narrow {
+  max-width: 32rem;
+}
+
+main.wide {
+  max-width: 72rem;
 }
 
 .site-footer {
   text-align: center;
-  color: #52606d;
-  font-size: 0.9rem;
-  padding: 1rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  padding: var(--space-4);
 }
 
-/* ---------- Page width ---------- */
-main {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem;
+.site-footer p {
+  max-width: none;
 }
 
-main.narrow {
-  max-width: 34rem;
-}
+/* ---------- 4. Components ---------- */
 
-main.wide {
-  max-width: 75rem;
-}
-
+/* Card: a white box for forms and home sections. */
 .card {
-  background-color: #ffffff;
-  border: 1px solid #d5dbe1;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: var(--space-6) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
-/* ---------- Forms ---------- */
+/* The card's padding is the only space at its top and bottom edges. */
+.card > :first-child {
+  margin-top: 0;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+/* Field: label, input, hint, error, counter. */
 .field {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 label {
   display: block;
-  font-weight: bold;
-  margin-bottom: 0.25rem;
+  font-weight: 700;
+  margin-bottom: var(--space-1);
 }
 
 input,
 select,
 textarea {
   width: 100%;
-  padding: 0.6rem;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: var(--text-md); /* 16 px stops phones from zooming in */
   color: inherit;
-  background-color: #ffffff;
-  border: 1px solid #8a96a3;
-  border-radius: 0.25rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
 }
 
 textarea {
@@ -154,25 +239,15 @@ textarea {
   resize: vertical;
 }
 
-/* A clearly visible focus ring for keyboard users. */
-input:focus,
-select:focus,
-textarea:focus,
-button:focus,
-a:focus {
-  outline: 3px solid #f2b705;
-  outline-offset: 2px;
-}
-
-/* Attribute selector (Section 3.2.5): fields our script marked as wrong. */
+/* Fields our script marked as wrong: thicker red border (and the message below). */
 [aria-invalid="true"] {
-  border: 2px solid #b00020;
+  border: 2px solid var(--color-danger);
 }
 
 .field-error {
-  color: #b00020;
-  font-size: 0.9rem;
-  margin: 0.25rem 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  margin: var(--space-1) 0 0;
 }
 
 /* No empty gap when there is no error. */
@@ -181,100 +256,299 @@ a:focus {
 }
 
 .counter {
-  color: #52606d;
-  font-size: 0.85rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
   text-align: right;
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
-/* ---------- Buttons ---------- */
-/* min-height 2.75rem = 44px, a comfortable size to tap on a phone. */
+/* Buttons. A plain <button> is a primary button too. */
 button,
 .button {
   display: inline-block;
-  min-height: 2.75rem;
-  padding: 0.6rem 1.1rem;
-  margin: 0 0.5rem 0.5rem 0;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-4);
+  margin: 0 var(--space-2) var(--space-2) 0;
   font-family: inherit;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #ffffff;
-  background-color: #1d4e89;
-  border: none;
-  border-radius: 0.25rem;
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-surface);
+  background-color: var(--color-action);
+  border: 1px solid var(--color-action);
+  border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
 }
 
 button:hover,
 .button:hover {
-  color: #ffffff;
-  background-color: #0b2e59;
+  color: var(--color-surface);
+  background-color: var(--color-action-dark);
+  border-color: var(--color-action-dark);
 }
 
 button:disabled {
-  background-color: #8a96a3;
+  color: var(--color-surface);
+  background-color: var(--color-muted);
+  border-color: var(--color-muted);
   cursor: wait;
 }
 
-.button-secondary,
-.site-header .button-secondary {
-  color: #1f2933;
-  background-color: #e4e7eb;
+.button-secondary {
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
 }
 
 .button-secondary:hover {
-  color: #1f2933;
-  background-color: #cbd2d9;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  border-color: var(--color-ink);
 }
 
 .button-danger {
-  background-color: #b00020;
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
 }
 
 .button-danger:hover {
-  background-color: #7f0016;
+  background-color: var(--color-danger-dark);
+  border-color: var(--color-danger-dark);
 }
 
 .button-small {
-  min-height: 2.25rem;
-  padding: 0.35rem 0.75rem;
-  margin: 0.15rem 0.25rem 0.15rem 0;
-  font-size: 0.9rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
 }
 
-/* "Log out" in the header looks like a link. */
+/* "Log out" in the header: a button that looks like a link. */
 .button-link,
 .button-link:hover {
-  min-height: 0;
+  min-height: var(--tap);
   padding: 0;
   margin: 0;
   font-weight: normal;
-  color: #ffffff;
   background-color: transparent;
+  border: none;
   text-decoration: underline;
 }
 
-/* ---------- Messages ---------- */
+/* While waiting for the server: a small spinner after the text. */
+[aria-busy="true"] {
+  cursor: wait;
+}
+
+button[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: var(--space-2);
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Message box above a form. */
 .message {
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
-  border-radius: 0.25rem;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-control);
+  border-left: 4px solid;
 }
 
 .message ul {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: var(--space-6);
 }
 
 .message.error {
-  color: #7f0016;
-  background-color: #fde8ea;
-  border: 1px solid #b00020;
+  color: var(--color-danger);
+  background-color: var(--color-danger-tint);
+  border-color: var(--color-danger);
 }
 
 .message.success {
-  color: #14532d;
-  background-color: #e3f6e8;
-  border: 1px solid #2f855a;
+  color: var(--color-action);
+  background-color: var(--color-success-tint);
+  border-color: var(--color-action);
+}
+
+/* Status tag, like a tag hung on a valve: the word plus a punched hole. */
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  border-radius: var(--radius-control);
+}
+
+.tag::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: var(--space-2);
+  vertical-align: 0.1em;
+  background-color: var(--color-surface);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.tag-new {
+  color: var(--tag-new-text);
+  background-color: var(--tag-new-bg);
+  box-shadow: inset 3px 0 0 var(--color-signal);
+}
+
+.tag-contacted {
+  color: var(--tag-contacted-text);
+  background-color: var(--tag-contacted-bg);
+}
+
+.tag-scheduled {
+  color: var(--tag-scheduled-text);
+  background-color: var(--tag-scheduled-bg);
+}
+
+.tag-completed {
+  color: var(--tag-completed-text);
+  background-color: var(--tag-completed-bg);
+}
+
+/* Reference number printed like a torn ticket stub. */
+.ref-stub {
+  display: inline-block;
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--text-ref);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 2px dashed var(--color-line-strong);
+  border-left: 6px solid var(--color-signal);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  box-shadow: var(--shadow-ticket);
+  animation: stub-in 0.4s ease-out;
+}
+
+@keyframes stub-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Table: scrolls sideways inside its own box on phones, never the whole page. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap; /* no "514-555-" / "0101" split; the box scrolls instead */
+}
+
+th {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  background-color: var(--color-paper);
+}
+
+/* Totals per status (B-03 fills them in). */
+.totals {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.totals li {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-paper);
+  border-radius: var(--radius-control);
+}
+
+.total-number {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty state: "nothing here yet" with a hint of what to do. */
+.empty {
+  padding: var(--space-6) var(--space-4);
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-card);
+}
+
+/* ---------- 5. Page-specific ---------- */
+
+/* Dashboard: let the list shrink so its table scrolls inside .table-wrap. */
+.dashboard-list {
+  min-width: 0;
+}
+
+/* ---------- 6. Wider screens and reduced motion ---------- */
+@media (min-width: 48rem) {
+  .header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .site-header nav ul {
+    margin: 0;
+  }
+
+  .card {
+    padding: var(--space-6);
+  }
+
+  .totals {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Mouse users get a slightly smaller row button; phones keep 44 px. */
+  .button-small {
+    min-height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
