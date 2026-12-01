@@ -12,6 +12,7 @@
       <a class="brand" href="/dashboard">SlotCraft</a>
       <nav aria-label="Account">
         <ul>
+          <li>Signed in as <span id="owner-name">...</span></li>
           <li><button type="button" class="button-link" onclick="logOut()">Log out</button></li>
         </ul>
       </nav>
@@ -19,8 +20,33 @@
   </header>
 
   <main class="wide">
-    <h1>Your requests</h1>
-    <p>You are logged in. Your requests will appear here.</p>
+    <h1 id="business-title">Your requests</h1>
+    <p>Your public request page: <a id="public-link" href="/">loading...</a></p>
+
+    <div id="page-message" class="message" role="alert" hidden></div>
+
+    <div class="dashboard">
+      <!-- The list -->
+      <section class="dashboard-list card" aria-labelledby="list-heading">
+        <h2 id="list-heading">Requests</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Ref</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Trade</th>
+                <th scope="col">Status</th>
+                <th scope="col">Preferred date</th>
+              </tr>
+            </thead>
+            <tbody id="request-rows"></tbody>
+          </table>
+        </div>
+        <p id="empty-message" class="empty" hidden>No requests yet. Share your public page link with your customers.</p>
+      </section>
+    </div>
   </main>
 
   <script src="/js/common.js"></script>
