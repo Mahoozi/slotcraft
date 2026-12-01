@@ -1,5 +1,9 @@
 // js/dashboard.js
-// The owner's dashboard (/dashboard): loads all of this owner's requests once and shows them in a table.
+// The owner's dashboard (/dashboard): loads this owner's requests once, then searches,
+// filters and counts them in the browser.
+
+// Same list as the server (lib/validate.js).
+const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
 let allRequests = []; // every request of this owner, newest first
 
@@ -42,16 +46,67 @@ async function loadRequests() {
 
 // ---- Showing the table ----
 
-// Rebuilds the table from allRequests.
+// True if the request passes the search box and both filters.
+function matchesFilters(request, searchText, statusFilter, tradeFilter) {
+  if (statusFilter !== "All" && request.status !== statusFilter) {
+    return false;
+  }
+  if (tradeFilter !== "All" && request.trade !== tradeFilter) {
+    return false;
+  }
+  if (searchText === "") {
+    return true;
+  }
+  const searchable = (
+    request.customerName + " " + request.email + " " + request.phone + " " +
+    request.problem + " " + request.reference
+  ).toLowerCase();
+  return searchable.includes(searchText);
+}
+
+// Rebuilds the table. Runs on page load and every time the search or a filter changes (no reload).
 function showRequests() {
+  const searchText = valueOf("search").toLowerCase();
+  const statusFilter = valueOf("status-filter");
+  const tradeFilter = valueOf("trade-filter");
+
   const tableBody = document.getElementById("request-rows");
   tableBody.textContent = ""; // remove the old rows
 
+  let shown = 0;
   for (const request of allRequests) {
-    tableBody.appendChild(buildRow(request));
+    if (matchesFilters(request, searchText, statusFilter, tradeFilter)) {
+      tableBody.appendChild(buildRow(request));
+      shown = shown + 1;
+    }
   }
 
-  document.getElementById("empty-message").hidden = allRequests.length !== 0;
+  document.getElementById("shown-count").textContent =
+    `Showing ${shown} of ${allRequests.length} requests`;
+
+  // Two kinds of empty: no requests at all, or none that match the search.
+  const empty = document.getElementById("empty-message");
+  if (allRequests.length === 0) {
+    empty.textContent = "No requests yet. Share your public page link with your customers.";
+  } else {
+    empty.textContent = "No requests match. Try another search or filter.";
+  }
+  empty.hidden = shown !== 0;
+
+  updateTotals();
+}
+
+// How many requests have each status (all requests, not only the ones shown).
+function updateTotals() {
+  const counts = { New: 0, Contacted: 0, Scheduled: 0, Completed: 0 };
+  for (const request of allRequests) {
+    if (counts[request.status] !== undefined) {
+      counts[request.status] = counts[request.status] + 1;
+    }
+  }
+  for (const status of STATUSES) {
+    document.getElementById("count-" + status).textContent = counts[status];
+  }
 }
 
 // Adds a <td> with this text to the row and returns it.
