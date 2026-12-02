@@ -17,6 +17,7 @@ function goodRequest() {
     trade: "Plumbing",
     problem: "Kitchen sink drains very slowly.",
     preferredDate: "",
+    preferredSlot: "",
   };
 }
 
@@ -79,6 +80,7 @@ test("customer cannot set status or owner", async function () {
 test("a date that does not exist is rejected", async function () {
   const request = goodRequest();
   request.preferredDate = "2027-02-30";
+  request.preferredSlot = "10:00-12:00";
   const result = await server.request("POST", "/api/public/" + slug + "/requests", request);
   assert.strictEqual(result.status, 400);
   assert.deepStrictEqual(result.data.errors, ["Enter a real date."]);
@@ -87,6 +89,7 @@ test("a date that does not exist is rejected", async function () {
 test("a past date is rejected for customers", async function () {
   const request = goodRequest();
   request.preferredDate = "2020-01-15";
+  request.preferredSlot = "10:00-12:00";
   const result = await server.request("POST", "/api/public/" + slug + "/requests", request);
   assert.strictEqual(result.status, 400);
   assert.deepStrictEqual(result.data.errors, ["The preferred date cannot be in the past."]);

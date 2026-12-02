@@ -18,6 +18,7 @@ function ownerRequest() {
     trade: "HVAC",
     problem: "Furnace makes a loud noise.",
     preferredDate: "",
+    preferredSlot: "",
     status: "New",
     notes: "",
   };
@@ -107,6 +108,7 @@ test("a status that is not in the list is rejected", async function () {
 test("the owner may log a past date (customers may not)", async function () {
   const body = ownerRequest();
   body.preferredDate = "2020-01-15";
+  body.preferredSlot = "08:00-10:00";
   const result = await server.request("POST", "/api/requests", body, ownerA.cookie);
   assert.strictEqual(result.status, 201);
 });
