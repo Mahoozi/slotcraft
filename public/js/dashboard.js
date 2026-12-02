@@ -38,6 +38,22 @@ async function loadOwner() {
   link.textContent = window.location.origin + "/r/" + result.data.slug;
 }
 
+// Copies the public link. Some browsers refuse, so then we select it for the owner to copy.
+async function copyPublicLink() {
+  if (ownerSlug === "") {
+    return; // the link is not loaded yet
+  }
+  const link = document.getElementById("public-link");
+  const status = document.getElementById("copy-status"); // role="status": screen readers say it
+  try {
+    await navigator.clipboard.writeText(link.href);
+    status.textContent = "Link copied.";
+  } catch (error) {
+    window.getSelection().selectAllChildren(link);
+    status.textContent = "The link is selected. Copy it with Ctrl+C or Cmd+C.";
+  }
+}
+
 async function loadRequests() {
   const result = await sendToServer("GET", "/api/requests");
   if (goToLoginIfLoggedOut(result)) return;

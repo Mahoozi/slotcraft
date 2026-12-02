@@ -668,27 +668,50 @@ th {
   background-color: var(--color-paper);
 }
 
-/* Totals per status (B-03 fills them in). */
+/* Totals: one tile per status. The edge has the tag's colour, the word says which one it is. */
 .totals {
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .totals li {
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--color-paper);
-  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 5px solid;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.totals .total-new {
+  border-left-color: var(--color-signal);
+}
+
+.totals .total-contacted {
+  border-left-color: var(--tag-contacted-text);
+}
+
+.totals .total-scheduled {
+  border-left-color: var(--tag-scheduled-text);
+}
+
+.totals .total-completed {
+  border-left-color: var(--color-line-strong);
 }
 
 .total-number {
   display: block;
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 /* Empty state: "nothing here yet" with a hint of what to do. */
@@ -729,6 +752,25 @@ th {
 
 .dashboard {
   margin-bottom: var(--space-4);
+}
+
+/* Business name on the left, copy button on the right (under it on phones). */
+.dashboard-head {
+  margin-bottom: var(--space-4);
+}
+
+.dashboard-head h1 {
+  margin-top: 0;
+}
+
+.dashboard-head p {
+  margin: 0 0 var(--space-3);
+}
+
+.dashboard-head .muted {
+  min-height: 1.5rem; /* room for "Link copied.", so the page does not jump */
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 /* Home page: full-width bands, with the content capped at the header's width. */
@@ -1379,6 +1421,12 @@ main.request-page {
     margin-bottom: var(--space-24);
   }
 
+  .dashboard-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
   .facts {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1398,11 +1446,6 @@ main.request-page {
 
   .dashboard-list {
     grid-column: span 8;
-  }
-
-  /* The tools column is narrow, so the totals go back to 2 per row. */
-  .dashboard-tools .totals {
-    grid-template-columns: repeat(2, 1fr);
   }
 
   /* Tighter cells so the whole table, Delete button included, fits the list column. */

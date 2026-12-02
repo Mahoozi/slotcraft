@@ -23,13 +23,32 @@
   </header>
 
   <main id="main" class="wide">
-    <h1 id="business-title">Your requests</h1>
-    <p>Your public request page: <a id="public-link" href="/">Loading…</a></p>
+    <div class="dashboard-head">
+      <div>
+        <h1 id="business-title">Your requests</h1>
+        <p>Your public request page: <a id="public-link" href="/">Loading…</a></p>
+      </div>
+      <div>
+        <button id="copy-link" type="button" class="button-secondary" onclick="copyPublicLink()">Copy link</button>
+        <p id="copy-status" class="muted" role="status"></p>
+      </div>
+    </div>
 
     <div id="page-message" class="message" role="alert" tabindex="-1" hidden></div>
 
+    <!-- How many requests have each status (search and filters do not change these) -->
+    <section aria-labelledby="totals-heading">
+      <h2 id="totals-heading">Totals</h2>
+      <ul class="totals">
+        <li class="total-new"><span id="count-New" class="total-number">0</span> New</li>
+        <li class="total-contacted"><span id="count-Contacted" class="total-number">0</span> Contacted</li>
+        <li class="total-scheduled"><span id="count-Scheduled" class="total-number">0</span> Scheduled</li>
+        <li class="total-completed"><span id="count-Completed" class="total-number">0</span> Completed</li>
+      </ul>
+    </section>
+
     <div class="dashboard">
-      <!-- Search, filters and totals -->
+      <!-- Search and filters -->
       <section class="dashboard-tools card" aria-labelledby="tools-heading">
         <h2 id="tools-heading">Find requests</h2>
 
@@ -58,14 +77,6 @@
             <option value="Not sure">Not sure</option>
           </select>
         </div>
-
-        <h3>Totals</h3>
-        <ul class="totals">
-          <li><span id="count-New" class="total-number">0</span> New</li>
-          <li><span id="count-Contacted" class="total-number">0</span> Contacted</li>
-          <li><span id="count-Scheduled" class="total-number">0</span> Scheduled</li>
-          <li><span id="count-Completed" class="total-number">0</span> Completed</li>
-        </ul>
 
         <button id="add-button" type="button" onclick="startNew()">Add a request</button>
       </section>
