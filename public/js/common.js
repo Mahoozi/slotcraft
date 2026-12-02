@@ -8,6 +8,15 @@ const phonePattern = /^\d{3}-\d{3}-\d{4}$/; // e.g. 514-848-2424
 // Ids of the customer fields (request page and dashboard editor).
 const customerFieldIds = ["name", "email", "phone", "trade", "preferred-date", "problem"];
 
+// Time slots: a value copied on purpose (lib/validate.js and the two <select> lists).
+const SLOTS = ["08:00-10:00", "10:00-12:00", "13:00-15:00", "15:00-17:00"];
+const slotLabels = {
+  "08:00-10:00": "8–10 am",
+  "10:00-12:00": "10 am–12 pm",
+  "13:00-15:00": "1–3 pm",
+  "15:00-17:00": "3–5 pm",
+};
+
 // Sends data to our server and waits for the answer.
 // Never throws. Always returns { ok, status, data }:
 //   ok:     true if the server said "success"
@@ -184,6 +193,66 @@ function readCustomerFields() {
     preferredDate: valueOf("preferred-date"),
     problem: valueOf("problem"),
   };
+}
+
+// ---- Time slots ----
+
+// "10:00-12:00" -> "10 am–12 pm" ("" for no slot or an unknown one).
+function slotLabel(slot) {
+  return slotLabels[slot] || "";
+}
+
+// e.g. "Thu, Dec 4, 2026, 10 am–12 pm". "" when there is no date.
+// "T00:00" makes it local midnight, so the day never shifts with the time zone.
+function formatDateAndSlot(date, slot, dateOptions) {
+  if (!date) {
+    return "";
+  }
+  const day = new Intl.DateTimeFormat(undefined, dateOptions).format(new Date(date + "T00:00"));
+  return slot ? day + ", " + slotLabel(slot) : day;
+}
+
+// Marks the taken slots in a <select>: disabled and " (booked)". An empty list frees them all.
+function markTakenSlots(select, takenSlots) {
+  for (const option of select.options) {
+    if (option.value === "") {
+      continue; // "Any time" is always allowed
+    }
+    const taken = takenSlots.includes(option.value);
+    option.disabled = taken;
+    option.textContent = slotLabel(option.value) + (taken ? " (booked)" : "");
+  }
+}
+
+let slotLoadNumber = 0; // only the newest answer counts if the date changes quickly
+
+// Asks the server which slots are free on this date and disables the taken ones.
+// keepSlot stays enabled: it is the slot of the request being edited.
+// On an error, every option stays enabled; the server still refuses a taken slot (409).
+async function loadSlotAvailability(slug, date, selectId, keepSlot) {
+  const select = document.getElementById(selectId);
+  slotLoadNumber = slotLoadNumber + 1;
+  const thisLoad = slotLoadNumber;
+  markTakenSlots(select, []);
+  if (!slug || date === "") {
+    return;
+  }
+
+  const result = await sendToServer(
+    "GET",
+    "/api/public/" + encodeURIComponent(slug) + "/slots?date=" + encodeURIComponent(date)
+  );
+  if (thisLoad !== slotLoadNumber || !result.ok || !Array.isArray(result.data.slots)) {
+    return; // an older answer, or an error
+  }
+
+  const taken = [];
+  for (const item of result.data.slots) {
+    if (!item.available && item.slot !== keepSlot) {
+      taken.push(item.slot);
+    }
+  }
+  markTakenSlots(select, taken);
 }
 
 // Character count under the problem box, e.g. "42 / 500".
