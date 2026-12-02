@@ -21,12 +21,20 @@ function findFreePort() {
 }
 
 // Starts server.js and waits until it prints "running".
-async function startServer() {
+// extraEnv: more environment variables for this server, e.g. { RATE_LIMIT_MAX: "3" }.
+async function startServer(extraEnv) {
   const port = await findFreePort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "slotcraft-test-"));
   const child = spawn(process.execPath, ["server.js"], {
     cwd: path.join(__dirname, ".."),
-    env: { ...process.env, PORT: String(port), DATA_DIR: dataDir, SESSION_SECRET: "test-secret" },
+    env: {
+      ...process.env,
+      PORT: String(port),
+      DATA_DIR: dataDir,
+      SESSION_SECRET: "test-secret",
+      RATE_LIMIT_MAX: "1000", // high, so ordinary tests are never throttled
+      ...extraEnv,
+    },
   });
 
   await new Promise(function (resolve, reject) {
@@ -42,7 +50,7 @@ async function startServer() {
 
   const baseUrl = "http://localhost:" + port;
 
-  // Sends one request. Returns { status, data, cookie }.
+  // Sends one request. Returns { status, data, cookie, headers }.
   // cookie: pass the one you got from register/login to act as that owner.
   async function request(method, url, body, cookie) {
     const options = { method: method, headers: {}, redirect: "manual" };
@@ -66,6 +74,7 @@ async function startServer() {
       status: response.status,
       data: data,
       cookie: setCookie ? setCookie.split(";")[0] : cookie,
+      headers: response.headers,
     };
   }
 
@@ -78,6 +87,11 @@ async function startServer() {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   }
 
+  // Replaces one of the server's JSON files with this exact text (e.g. to corrupt it).
+  function writeRaw(name, text) {
+    fs.writeFileSync(path.join(dataDir, name + ".json"), text);
+  }
+
   // Stops the server and deletes the temporary folder.
   async function stop() {
     child.removeAllListeners("exit");
@@ -88,7 +102,7 @@ async function startServer() {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 
-  return { request, readData, stop };
+  return { baseUrl, dataDir, request, readData, writeRaw, stop };
 }
 
 // Registers a new owner and returns { cookie, slug }.

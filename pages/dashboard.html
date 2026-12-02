@@ -7,23 +7,24 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="header-inner header-wide">
       <a class="brand" href="/dashboard">SlotCraft</a>
       <nav aria-label="Account">
         <ul>
-          <li>Signed in as <span id="owner-name">...</span></li>
+          <li>Signed in as <span id="owner-name">…</span></li>
           <li><button type="button" class="button-link" onclick="logOut()">Log out</button></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main class="wide">
+  <main id="main" class="wide">
     <h1 id="business-title">Your requests</h1>
-    <p>Your public request page: <a id="public-link" href="/">loading...</a></p>
+    <p>Your public request page: <a id="public-link" href="/">Loading…</a></p>
 
-    <div id="page-message" class="message" role="alert" hidden></div>
+    <div id="page-message" class="message" role="alert" tabindex="-1" hidden></div>
 
     <div class="dashboard">
       <!-- Search, filters and totals -->
@@ -32,7 +33,7 @@
 
         <div class="field">
           <label for="search">Search <span class="hint">(name, phone, email, problem, ref)</span></label>
-          <input id="search" type="search" maxlength="100" oninput="showRequests()">
+          <input id="search" type="search" autocomplete="off" maxlength="100" oninput="showRequests()">
         </div>
 
         <div class="field">
@@ -64,16 +65,16 @@
           <li><span id="count-Completed" class="total-number">0</span> Completed</li>
         </ul>
 
-        <button type="button" onclick="startNew()">Add a request</button>
+        <button id="add-button" type="button" onclick="startNew()">Add a request</button>
       </section>
 
       <!-- The list -->
       <section class="dashboard-list card" aria-labelledby="list-heading">
         <h2 id="list-heading">Requests</h2>
-        <p id="shown-count" class="muted" aria-live="polite">Loading...</p>
+        <p id="shown-count" class="muted" aria-live="polite">Loading…</p>
 
         <div class="table-wrap">
-          <table>
+          <table aria-labelledby="list-heading">
             <thead>
               <tr>
                 <th scope="col">Ref</th>
@@ -96,26 +97,26 @@
       <h2 id="editor-heading">Edit request</h2>
 
       <form novalidate onsubmit="saveRequest(event)">
-        <div id="editor-message" class="message" role="alert" hidden></div>
+        <div id="editor-message" class="message" role="alert" tabindex="-1" hidden></div>
 
         <div class="form-grid">
           <div class="field">
             <label for="name">Customer name</label>
-            <input id="name" type="text" maxlength="60" aria-describedby="name-error"
+            <input id="name" type="text" autocomplete="off" maxlength="60" aria-describedby="name-error"
                    onblur="liveCheck('name', true)" oninput="liveCheckIfInvalid('name', true)">
             <p id="name-error" class="field-error"></p>
           </div>
 
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" type="email" maxlength="100" aria-describedby="email-error"
+            <input id="email" type="email" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="100" aria-describedby="email-error"
                    onblur="liveCheck('email', true)" oninput="liveCheckIfInvalid('email', true)">
             <p id="email-error" class="field-error"></p>
           </div>
 
           <div class="field">
             <label for="phone">Phone <span class="hint">(like 514-848-2424)</span></label>
-            <input id="phone" type="tel" maxlength="12" aria-describedby="phone-error"
+            <input id="phone" type="tel" autocomplete="off" maxlength="12" aria-describedby="phone-error"
                    onblur="liveCheck('phone', true)" oninput="liveCheckIfInvalid('phone', true)">
             <p id="phone-error" class="field-error"></p>
           </div>
@@ -163,11 +164,15 @@
           </div>
         </div>
 
-        <button id="save-button" type="submit">Save</button>
+        <button id="save-button" type="submit">Save request</button>
         <button type="button" class="button-secondary" onclick="closeEditor()">Cancel</button>
       </form>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+  </footer>
 
   <script src="/js/common.js"></script>
   <script src="/js/dashboard.js"></script>

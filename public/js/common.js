@@ -132,15 +132,20 @@ function checkCustomerField(fieldId, value, allowPastDate) {
   }
 }
 
+// Marks a field as wrong (red border, and screen readers say "invalid"), or clears it.
+function markInvalid(fieldId, isInvalid) {
+  const input = document.getElementById(fieldId);
+  if (isInvalid) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+}
+
 // Shows (or clears) the message in the <p id="<field>-error"> under a field.
 function showFieldError(fieldId, message) {
-  const input = document.getElementById(fieldId);
   document.getElementById(fieldId + "-error").textContent = message;
-  if (message === "") {
-    input.removeAttribute("aria-invalid");
-  } else {
-    input.setAttribute("aria-invalid", "true"); // red border + screen readers
-  }
+  markInvalid(fieldId, message !== "");
 }
 
 // When the user leaves a field (onblur).

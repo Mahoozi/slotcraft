@@ -53,6 +53,9 @@ async function submitRequest(event) {
   document.getElementById("form-section").hidden = true;
   document.getElementById("reference").textContent = result.data.reference;
   document.getElementById("success-section").hidden = false;
+  // The button that had focus is now hidden, so move focus to the thank-you heading
+  // (screen readers read it out, and the reference number comes next).
+  document.getElementById("success-heading").focus();
 }
 
 // The date picker will not offer days before today.
