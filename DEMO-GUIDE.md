@@ -46,11 +46,11 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 | # | Requirement | Where | Tests |
 |---|---|---|---|
 | R1 | Public page, no login | `server.js` (`GET /r/:slug`), `pages/request.html`, `public/js/request.js`, `routes/public.js` | `tests/public.test.js` |
-| R2 | Register and login, bcrypt | `routes/auth.js`: `bcrypt.hashSync` (register), `bcrypt.compareSync` (login) | `tests/auth.test.js` |
-| R3 | Sessions, protected dashboard and API | `server.js` (`express-session`), `startSession()` in `routes/auth.js`, `lib/auth-check.js`; rate limits in `lib/rate-limit.js` | `tests/auth.test.js`, `tests/requests.test.js` ("every route needs a login"), `tests/security.test.js` (cookie flags), `tests/edge-cases.test.js` (deleted user), `tests/rate-limit.test.js` |
+| R2 | Register and login, bcrypt | `routes/auth.js`: `bcrypt.hashSync` (register), `bcrypt.compareSync` (login) | `tests/auth.test.js`, `tests/registration.test.js` |
+| R3 | Sessions, protected dashboard and API | `server.js` (`express-session`), `startSession()` in `routes/auth.js`, `lib/auth-check.js`; rate limits in `lib/rate-limit.js` | `tests/auth.test.js` (incl. the `/dashboard` redirect), `tests/requests.test.js` ("every route needs a login"), `tests/security.test.js` (cookie flags), `tests/edge-cases.test.js` (deleted user), `tests/rate-limit.test.js` |
 | R4 | Dashboard CRUD | `routes/requests.js` (GET, POST, PUT, DELETE), `public/js/dashboard.js` | `tests/requests.test.js` |
 | R5 | Each owner sees only their own data | `findMyRequestIndex()` in `routes/requests.js`: request id AND the owner id from the session | `tests/requests.test.js`, `tests/public.test.js` |
-| R6 | Server-side validation | `lib/validate.js` | `tests/public.test.js`, `tests/requests.test.js`, `tests/auth.test.js`, `tests/edge-cases.test.js` (wrong types), `tests/security.test.js` (72 bytes, dates) |
+| R6 | Server-side validation | `lib/validate.js` | `tests/public.test.js`, `tests/requests.test.js`, `tests/auth.test.js`, `tests/registration.test.js` (length limits), `tests/edge-cases.test.js` (wrong types), `tests/security.test.js` (72 bytes, dates) |
 | R7 | JSON files, safe writes | `lib/store.js`: `readList()`, `writeList()` (temp file, `fsync`, then rename) | `tests/edge-cases.test.js` (broken file kept, 500), and every test indirectly |
 | R8 | Dynamic DOM feature | `showRequests()`, `matchesFilters()`, `updateTotals()` in `public/js/dashboard.js`; `liveCheck()` in `public/js/common.js` | none (browser code) |
 | R9 | Semantic, accessible, responsive, one stylesheet | `header`/`nav`/`main`/`section`, skip link, `<label for>` on every input; `public/css/style.css` | none |

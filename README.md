@@ -79,7 +79,7 @@ Created by `npm run seed`. **All the data is fake.**
 ```
 slotcraft/
 ├─ server.js            app setup, page routes, API mounts, 404 and error handler
-├─ package.json         scripts: start, start:prod, seed, test
+├─ package.json         scripts: start, start:prod, seed, test; needs Node 22 or newer (engines)
 ├─ .env.example         every environment variable, with a safe example value
 ├─ lib/
 │  ├─ store.js          the only code that reads and writes data/*.json
@@ -100,7 +100,7 @@ slotcraft/
 │  ├─ css/style.css     the only stylesheet; design tokens at the top
 │  └─ js/               common.js (shared helpers) + one script per page
 ├─ scripts/seed.js      fake demo data (npm run seed)
-├─ tests/               helpers.js + auth, public, requests, edge-cases, security, rate-limit (*.test.js)
+├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit (*.test.js)
 └─ data/                users.json, requests.json (created at runtime, not in Git)
 ```
 
@@ -196,9 +196,10 @@ The design direction is a **"service ticket"**: each request looks like a trades
 
 ## Tests
 
-`npm test` runs 48 tests with Node's test runner. Each test file starts the real server on a free port with a temporary data folder, sends real HTTP requests, and deletes the folder at the end. The rate limit is set high for every file except `rate-limit.test.js`.
+`npm test` runs 52 tests with Node's test runner. Each test file starts the real server on a free port with a temporary data folder, sends real HTTP requests, and deletes the folder at the end. The rate limit is set high for every file except `rate-limit.test.js`.
 
-- **`tests/auth.test.js`** (10): register (201, public info only, cookie), bcrypt hash stored and no plain password, empty registration (400), duplicate email even in capitals (409), different slugs for the same business name, same 401 for a wrong password and an unknown email, empty login (400), `me` logged out (401), a new session id at login, the old cookie dead after logout.
+- **`tests/auth.test.js`** (11): register (201, public info only, cookie), bcrypt hash stored and no plain password, empty registration (400), duplicate email even in capitals (409), different slugs for the same business name, same 401 for a wrong password and an unknown email, empty login (400), `me` logged out (401), a new session id at login, the old cookie dead after logout, `/dashboard` redirects to login when logged out (302) and loads when logged in (200).
+- **`tests/registration.test.js`** (3): a 7-character password is rejected and 8 accepted, a 61-character name is rejected and 60 accepted, a business name of only symbols gets the slug `business`, then `business-2`.
 - **`tests/public.test.js`** (11): business name for a slug, `/r/<slug>` page served, unknown slug (404), empty request (400 with 5 errors), valid request (201 and an 8-character reference), customer can't set status or owner, a date that doesn't exist, a past date, bad JSON (400), body over 20 kb (413), unknown API path (JSON 404) and unknown page (404 page).
 - **`tests/requests.test.js`** (7): every route needs a login (401), full create, read, update, delete, the owner comes from the session, owner B can't see, edit or delete owner A's request (404), unknown id (404), a status not in the list (400), the owner may log a past date.
 - **`tests/edge-cases.test.js`** (8): a broken `requests.json` (not JSON, or not an array) gives 500 and the file is kept, numbers, lists and objects instead of text (400 on every form), a body that is a list, number or text (400), PUT ignores `id`, `ownerId`, `reference` and `createdAt`, a session whose user was removed (401), `start:prod` without `SESSION_SECRET` exits with an error.

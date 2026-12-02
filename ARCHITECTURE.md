@@ -12,7 +12,7 @@ Owner column: **Y** = Yousif, **F** = Franko. **Shared (Y)** or **Shared (F)** m
 ```
 slotcraft/
 ├─ server.js              Y          app setup, page routes, API mounts, 404 + error handler
-├─ package.json           Y          scripts: start, start:prod, seed, test
+├─ package.json           Y          scripts: start, start:prod, seed, test; engines: Node >= 22
 ├─ .env.example           Y          every environment variable, with a safe example value
 ├─ .gitignore             Y
 ├─ README.md              Y
@@ -48,6 +48,7 @@ slotcraft/
 │  ├─ public.test.js      Y
 │  ├─ requests.test.js    Y
 │  ├─ auth.test.js        F
+│  ├─ registration.test.js Y         password and name length limits, slugs for symbol-only names
 │  ├─ edge-cases.test.js  Y          broken data files, wrong types, deleted users, start:prod
 │  ├─ security.test.js    Y          headers, cookie flags, unreadable requests, bcrypt limits
 │  └─ rate-limit.test.js  Y          429 after the limit, separate counters, window reset
