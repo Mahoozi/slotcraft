@@ -7,6 +7,7 @@ const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
 let allRequests = []; // every request of this owner, newest first
 let editingId = null; // null = adding a new request; otherwise the id being edited
+let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
 
 // If the session expired, go back to the login page.
 function goToLoginIfLoggedOut(result) {
@@ -201,6 +202,7 @@ function fillEditor(request) {
   hideMessages("editor-message");
   updateProblemCounter();
 
+  editorOpener = document.activeElement;
   document.getElementById("editor").hidden = false;
   document.getElementById("name").focus(); // jump to the form
 }
@@ -227,6 +229,18 @@ function startEdit(id) {
 function closeEditor() {
   document.getElementById("editor").hidden = true;
   editingId = null;
+  // Focus was inside the form we just hid: put it back where the owner was.
+  if (editorOpener !== null && editorOpener.isConnected) {
+    editorOpener.focus();
+  }
+  editorOpener = null;
+}
+
+// Shows a success or error message above the dashboard and moves focus to it,
+// because the button that had focus may be gone (closed editor, deleted row).
+function showPageMessage(messages, kind) {
+  showMessages("page-message", messages, kind);
+  document.getElementById("page-message").focus();
 }
 
 // Save: POST for a new request, PUT for an edited one.
@@ -242,6 +256,7 @@ async function saveRequest(event) {
   }
   if (errors.length > 0) {
     showMessages("editor-message", errors, "error");
+    document.getElementById("editor-message").focus();
     return;
   }
 
@@ -264,11 +279,12 @@ async function saveRequest(event) {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("editor-message", errorsFrom(result), "error");
+    document.getElementById("editor-message").focus();
     return;
   }
 
   closeEditor();
-  showMessages("page-message", ["Request saved."], "success");
+  showPageMessage(["Request saved."], "success");
   await loadRequests(); // reload so the table shows what the server saved
 }
 
@@ -285,14 +301,14 @@ async function deleteRequest(id) {
   const result = await sendToServer("DELETE", "/api/requests/" + encodeURIComponent(id));
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
-    showMessages("page-message", errorsFrom(result), "error");
+    showPageMessage(errorsFrom(result), "error");
     return;
   }
 
   if (editingId === id) {
     closeEditor();
   }
-  showMessages("page-message", ["Request deleted."], "success");
+  showPageMessage(["Request deleted."], "success");
   await loadRequests();
 }
 

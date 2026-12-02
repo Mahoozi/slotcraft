@@ -24,7 +24,7 @@
     <h1 id="business-title">Your requests</h1>
     <p>Your public request page: <a id="public-link" href="/">loading...</a></p>
 
-    <div id="page-message" class="message" role="alert" hidden></div>
+    <div id="page-message" class="message" role="alert" tabindex="-1" hidden></div>
 
     <div class="dashboard">
       <!-- Search, filters and totals -->
@@ -97,7 +97,7 @@
       <h2 id="editor-heading">Edit request</h2>
 
       <form novalidate onsubmit="saveRequest(event)">
-        <div id="editor-message" class="message" role="alert" hidden></div>
+        <div id="editor-message" class="message" role="alert" tabindex="-1" hidden></div>
 
         <div class="form-grid">
           <div class="field">
