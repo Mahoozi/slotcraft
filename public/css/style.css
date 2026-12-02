@@ -137,7 +137,7 @@ a:hover {
 .site-header {
   background-color: var(--color-ink);
   color: var(--color-surface);
-  padding: var(--space-3) 0;
+  padding: var(--space-1) 0;
 }
 
 /* Same width and side padding as main, so the header lines up with the page. */
@@ -162,8 +162,10 @@ a:hover {
 }
 
 .brand {
+  display: inline-block;
   font-size: var(--text-lg);
   font-weight: 700;
+  line-height: var(--tap); /* 44 px tap target */
   text-decoration: none;
 }
 
@@ -178,10 +180,10 @@ a:hover {
   margin-right: var(--space-4);
 }
 
-/* Header links are padded so they are easy to tap. */
+/* Header links are 44 px tall so they are easy to tap. */
 .site-header nav a {
   display: inline-block;
-  padding: var(--space-2) 0;
+  line-height: var(--tap);
 }
 
 /* The link to the page you are on: bold, with a signal-yellow line instead of the underline. */
