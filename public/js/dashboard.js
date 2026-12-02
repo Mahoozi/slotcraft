@@ -5,6 +5,9 @@
 // Same list as the server (lib/validate.js).
 const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
+// Dates in the visitor's own format, e.g. "Dec 2, 2026" in English.
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
 let allRequests = []; // every request of this owner, newest first
 let editingId = null; // null = adding a new request; otherwise the id being edited
 let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
@@ -145,10 +148,15 @@ function buildRow(request) {
   badge.textContent = request.status;
   statusCell.appendChild(badge);
 
-  if (request.preferredDate === "") {
-    addCell(row, "None");
-  } else {
-    addCell(row, request.preferredDate);
+  const dateCell = addCell(row, "None");
+  if (request.preferredDate !== "") {
+    // <time> keeps the exact date for machines; people read the formatted one.
+    // "T00:00" makes it local midnight, so the day never shifts with the time zone.
+    const time = document.createElement("time");
+    time.dateTime = request.preferredDate;
+    time.textContent = dateFormat.format(new Date(request.preferredDate + "T00:00"));
+    dateCell.textContent = "";
+    dateCell.appendChild(time);
   }
 
   const actionsCell = addCell(row, "");
