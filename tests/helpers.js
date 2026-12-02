@@ -95,10 +95,14 @@ async function startServer(extraEnv) {
   // Stops the server and deletes the temporary folder.
   async function stop() {
     child.removeAllListeners("exit");
-    child.kill();
-    await new Promise(function (resolve) {
-      child.on("exit", resolve);
-    });
+    // A server that crashed has already exited: waiting for "exit" would hang forever.
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise(function (resolve) {
+        child.once("exit", resolve);
+      });
+      child.kill();
+      await exited;
+    }
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 
