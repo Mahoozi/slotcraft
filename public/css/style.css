@@ -268,9 +268,11 @@ textarea {
   resize: vertical;
 }
 
-/* Fields our script marked as wrong: thicker red border (and the message below). */
+/* Fields our script marked as wrong: a thicker red edge (and the message below).
+   The second pixel is an inset shadow, so the text inside does not move. */
 [aria-invalid="true"] {
-  border: 2px solid var(--color-danger);
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
 }
 
 .field-error {
@@ -373,6 +375,10 @@ td .button-small:last-child {
   background-color: transparent;
   border: none;
   text-decoration: underline;
+}
+
+.button-link:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* While waiting for the server: a small spinner after the text. */
