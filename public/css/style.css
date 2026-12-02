@@ -354,6 +354,7 @@ main.wide {
   background-color: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: var(--space-6) var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -1184,6 +1185,47 @@ main.home {
   color: var(--color-on-dark-muted);
 }
 
+/* Login and register: the form alone on phones, split with a navy panel from 64rem. */
+main.auth {
+  display: grid;
+  max-width: none;
+  padding: 0;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.auth-panel {
+  display: none;
+}
+
+.auth-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-panel li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.auth-panel .icon {
+  color: var(--color-link-on-dark);
+}
+
+.auth-panel .hero-stub {
+  margin: var(--space-6) 0 0;
+}
+
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
   .footer-inner {
@@ -1249,6 +1291,26 @@ main.home {
 
 /* Laptops: 12-column grid, tools in 4 columns and the list in 8. */
 @media (min-width: 64rem) {
+  main.auth {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .auth-form {
+    align-self: center;
+  }
+
+  /* First on screen, but after the form for the keyboard and screen readers. */
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    order: -1;
+    padding: var(--space-12);
+    padding-left: max(var(--space-4), calc((100vw - 72rem) / 2 + var(--space-4))); /* under the logo */
+    color: var(--color-on-dark);
+    background-color: var(--color-navy-raised);
+  }
+
   .band-inner {
     padding: var(--space-16) var(--space-4);
   }
