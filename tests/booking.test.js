@@ -101,6 +101,12 @@ test("an owner PUT into a taken slot gives 409, keeping its own slot gives 200",
   assert.strictEqual(keep.status, 200);
   assert.strictEqual(keep.data.request.status, "Scheduled");
   assert.strictEqual(keep.data.request.preferredSlot, "15:00-17:00");
+
+  // Moving to a free slot saves it and frees the old one.
+  const moved = await server.request("PUT", url, ownerRequest(date, "08:00-10:00"), ownerA.cookie);
+  assert.strictEqual(moved.status, 200);
+  assert.strictEqual(moved.data.request.preferredSlot, "08:00-10:00");
+  assert.strictEqual((await sendCustomer(ownerA, date, "15:00-17:00")).status, 201);
 });
 
 test("after a delete, the slot is free again", async function () {
