@@ -1584,10 +1584,6 @@ main.not-found {
     padding: var(--space-3) var(--space-2);
   }
 
-  .dashboard-list {
-    padding: var(--space-6) var(--space-4);
-  }
-
   /* A long name goes on two lines; the phone number stays on one. */
   .table-wrap td:nth-child(2) {
     white-space: normal;
@@ -1600,6 +1596,13 @@ main.not-found {
   .table-wrap th {
     position: sticky;
     top: 0;
+  }
+}
+
+/* Tablets only: a little more room for the table. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .dashboard-list {
+    padding: var(--space-6) var(--space-4);
   }
 }
 
