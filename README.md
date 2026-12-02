@@ -147,6 +147,7 @@ slotcraft/
   "trade": "Plumbing",
   "problem": "Kitchen sink drains very slowly and smells bad.",
   "preferredDate": "2026-12-03",
+  "preferredSlot": "10:00-12:00",
   "status": "New",
   "notes": "",
   "createdAt": "2026-12-01T15:00:00.000Z",
@@ -157,6 +158,8 @@ slotcraft/
 - `trade` is one of `Plumbing`, `HVAC`, `Not sure`.
 - `status` is one of `New`, `Contacted`, `Scheduled`, `Completed`.
 - `preferredDate` is `YYYY-MM-DD` or `""` (optional).
+- `preferredSlot` is one of `08:00-10:00`, `10:00-12:00`, `13:00-15:00`, `15:00-17:00`, or `""`. A date and a slot go together: both or neither. Older requests saved without it are read as `""`.
+- Two requests of the same owner can't share a date and a slot, whatever their status. Deleting a request frees its slot.
 - `reference` is the first 8 characters of the id, in capitals.
 - `notes` are private: only the owner sees them.
 
@@ -171,11 +174,16 @@ Every answer is JSON. An error is `{ "errors": ["message", ...] }`.
 | POST | `/api/auth/logout` | no | Log out (ends the session) | 200 |
 | GET | `/api/auth/me` | yes | The logged-in owner's name, email, business and slug | 200, 401 |
 | GET | `/api/public/:slug` | no | The business name for the public page | 200, 404 |
-| POST | `/api/public/:slug/requests` | no | A customer sends a request; answers with its reference | 201, 400, 404, 429 |
+| GET | `/api/public/:slug/slots?date=YYYY-MM-DD` | no | Which of the 4 slots are free that day (availability only) | 200, 400, 404 |
+| POST | `/api/public/:slug/requests` | no | A customer sends a request; answers with its reference | 201, 400, 404, 409 (slot taken), 429 |
 | GET | `/api/requests` | yes | My requests, newest first | 200, 401 |
-| POST | `/api/requests` | yes | Add a request | 201, 400, 401 |
-| PUT | `/api/requests/:id` | yes | Edit one of my requests | 200, 400, 401, 404 |
+| POST | `/api/requests` | yes | Add a request | 201, 400, 401, 409 (slot taken) |
+| PUT | `/api/requests/:id` | yes | Edit one of my requests | 200, 400, 401, 404, 409 (slot taken) |
 | DELETE | `/api/requests/:id` | yes | Delete one of my requests | 200, 401, 404 |
+
+409 on a request means the slot is already booked: `{ "errors": ["That time slot is already booked. Please choose another one."] }`. The input is checked first (400), then the slot (409), then the request is saved.
+
+The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:00", "available": true }, ...] }` with all 4 slots in order, a missing or impossible date gives 400 "Enter a real date.", and an unknown business gives 404.
 
 429 means too many attempts: `{ "errors": ["Too many attempts. Try again in a few minutes."] }`, with a `Retry-After` header giving the seconds left. Any API route can also answer 400 ("The data sent was not valid JSON.", or "The request could not be read." for a broken address or an unsupported charset), 413 (the body is over 20 kb) or 500 (server error). An unknown `/api/...` path answers 404 `{ "errors": ["Not found."] }`.
 
