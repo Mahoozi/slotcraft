@@ -9,7 +9,7 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
    npm run seed
    npm start
    ```
-   The seed prints the slot it booked for the demo, for example `Booked for the demo: rapid-plumbing 2026-12-03 10:00-12:00`. **Write down that date and slot.** The terminal then shows `SlotCraft running at http://localhost:3000`.
+   The seed's last line is the slot it booked for the demo (Sam Example's request, 2 days from today, 10:00-12:00): `Booked for the demo: rapid-plumbing <date> 10:00-12:00`. **Write down that date.** The terminal then shows `SlotCraft running at http://localhost:3000`.
 
    **Start the server fresh right before the demo.** Login, register and the customer form allow 10 attempts per 10 minutes from one computer, counting right and wrong ones. After a rehearsal you may be over the limit: then even the right password gets "Too many attempts. Try again in a few minutes." until the window ends. The counters are in memory, so stopping and starting the server clears them (or set `RATE_LIMIT_MAX=100` in `.env` for rehearsals). The demo below uses 2 logins and up to 5 customer-form sends.
 2. **Window A** (normal window): `http://localhost:3000/login.html`, log in as `owner@rapid.test` / `demo12345`. You land on the dashboard: "Showing 4 of 4 requests", totals 1 New, 1 Contacted, 1 Scheduled, 1 Completed.
@@ -22,21 +22,21 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 1. **Public page, no login (window B).**
    - Type `sam@` in *Email* and press Tab: "Enter a valid email address." appears under the field and the border turns red. Finish the address: the message disappears as you type.
-   - Pick a date without a slot and press Tab: "Choose both a date and a time slot, or neither." Now pick the **seeded booked date**: its slot shows "(booked)" and can't be chosen. Pick a free slot instead.
+   - Pick a date without a slot and press Tab: "Choose both a date and a time slot, or neither." Now pick the **date the seed printed**: in *Time slot*, "10 am–12 pm (booked)" is greyed out and can't be chosen. Pick a free slot instead.
    - Fill in the rest (phone like `514-555-0199`, a trade, a problem of at least 10 characters) and click *Send request*.
-   - The form is replaced by "Thank you, your request was sent!", an 8-character reference number on a yellow ticket stub, the booked date and slot, and "A confirmation email is on its way to …".
+   - The form is replaced by "Thank you, your request was sent!", an 8-character reference number on a yellow ticket stub, "Preferred time: <the full date>, <the slot>" and "A confirmation email is on its way to <the email typed>."
 2. **Emails (editor).** Open `data/outbox/`: two new files end in the reference, `…-ticket.txt` (to the customer, subject "Your request <REF> with Rapid Plumbing") and `…-owner-new.txt` (to `owner@rapid.test`, subject "New request <REF>", with the dashboard link). Say: "without a mail server they are saved as files; with `SMTP_HOST` set, the same emails really go out."
 3. **Server-side checks and double booking (window B).** Press F12, open the console and run:
    ```js
    sendToServer("POST", "/api/public/rapid-plumbing/requests", {}).then(r => console.log(r.status, r.data))
    ```
-   The server answers `400` with 5 messages, one per field. Then try to force the booked slot, which the page wouldn't let you pick (use the date and slot the seed printed):
+   The server answers `400` with 5 messages, one per field. Then try to force the booked slot, which the page wouldn't let you pick (replace `YYYY-MM-DD` with the date the seed printed):
    ```js
-   sendToServer("POST", "/api/public/rapid-plumbing/requests", { customerName: "Kim Fake", email: "kim@example.com", phone: "514-555-0199", trade: "Plumbing", problem: "Pipe under the sink is leaking.", preferredDate: "2026-12-03", preferredSlot: "10:00-12:00" }).then(r => console.log(r.status, r.data))
+   sendToServer("POST", "/api/public/rapid-plumbing/requests", { customerName: "Kim Fake", email: "kim@example.com", phone: "514-555-0199", trade: "Plumbing", problem: "Pipe under the sink is leaking.", preferredDate: "YYYY-MM-DD", preferredSlot: "10:00-12:00" }).then(r => console.log(r.status, r.data))
    ```
    `409` and "That time slot is already booked. Please choose another one." (Each send counts as one customer-form attempt for the rate limit.) Say: "the browser checks are for convenience; the server checks are the real protection."
 4. **Read, search, filter, totals (window A).** Refresh: the new request is at the top with a *New* tag, and the totals show 2 New. Type `robin` in *Search*: only Robin Demo's row stays and the line reads "Showing 1 of 5 requests". Clear it, then pick *Scheduled* in the *Status* filter. Nothing reloads.
-5. **Update.** Click *Edit* on the new request. In the editor, the booked demo slot is disabled on its date, but the request's own slot stays free. Change *Status* to *Scheduled*, add a private note, click *Save request*. The editor closes, "Request saved." appears above the dashboard (focus moves to it) and the totals change. The *Date and time* column shows the slot in a readable form, like "Dec 4, 10 am–12 pm". In `data/outbox/`, a new `…-update.txt` tells the customer the new status (a notes-only edit sends nothing).
+5. **Update.** Click *Edit* on the new request. In the editor, slots taken by other requests show "(booked)", but the request's own slot stays selectable. Change *Status* to *Scheduled*, add a private note, click *Save request*. The editor closes, "Request saved." appears above the dashboard (focus moves to it) and the totals change. The *Date and time* column shows the date, like "Dec 4, 2026", with the slot, like "10 am–12 pm", on the line below (or "None"). In `data/outbox/`, a new `…-update.txt` tells the customer the new status (a notes-only edit sends nothing).
 6. **Create and delete.** Click *Add a request* (for example, a customer who phoned) and save it: the customer gets a ticket email, the owner no alert about their own entry. Then click *Delete* on it and confirm "Delete the request from <name>? This cannot be undone.": "Request deleted." appears, and a `…-cancelled.txt` is in the outbox.
 7. **XSS (window B).** Open `/r/rapid-plumbing` again and send a request whose name is `<script>alert("XSS")</script>`. Refresh window A: the name shows as plain text and no popup opens.
 8. **Isolation.**
@@ -141,9 +141,9 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 **Add a time slot, for example "17:00-19:00":**
 1. `lib/validate.js`: add it to `SLOTS`.
-2. `public/js/common.js`: add the value and its label ("5–7 pm").
+2. `public/js/common.js`: add it to `SLOTS` and its label ("5–7 pm") to `slotLabels`.
 3. `pages/request.html` and `pages/dashboard.html`: add an `<option value="17:00-19:00">` to `preferred-slot`.
-4. `lib/notify.js`: add the label for the emails.
+4. `lib/notify.js`: add the same label to `SLOT_LABELS`, for the emails.
 `lib/booking.js` needs no change: `slotsFor()` loops over `SLOTS`.
 
 **Change a message:** server messages are in `lib/validate.js` and the routes; the same live messages are copied in `public/js/common.js`. Change both.
