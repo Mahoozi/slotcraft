@@ -24,7 +24,7 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
    - Type `sam@` in *Email* and press Tab: "Enter a valid email address." appears under the field and the border turns red. Finish the address: the message disappears as you type.
    - Pick a date without a slot and press Tab: "Choose both a date and a time slot, or neither." Now pick the **date the seed printed**: in *Time slot*, "10 am–12 pm (booked)" is greyed out and can't be chosen. Pick a free slot instead.
    - Fill in the rest (phone like `514-555-0199`, a trade, a problem of at least 10 characters) and click *Send request*.
-   - The form is replaced by "Thank you, your request was sent!", an 8-character reference number on a yellow ticket stub, "Preferred time: <the full date>, <the slot>" and "A confirmation email is on its way to <the email typed>."
+   - The form is replaced by "Thank you, your request was sent!", an 8-character reference number on a ticket stub with a yellow edge, "Preferred time: <the full date>, <the slot>" and "A confirmation email is on its way to <the email typed>." *Print this ticket* prints only the ticket.
 2. **Emails (editor).** Open `data/outbox/`: two new files end in the reference, `…-ticket.txt` (to the customer, subject "Your request <REF> with Rapid Plumbing") and `…-owner-new.txt` (to `owner@rapid.test`, subject "New request <REF>", with the dashboard link). Say: "without a mail server they are saved as files; with `SMTP_HOST` set, the same emails really go out."
 3. **Server-side checks and double booking (window B).** Press F12, open the console and run:
    ```js
@@ -124,13 +124,26 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 **Why do you never set `display` in CSS on things you hide?** We hide with the HTML `hidden` attribute. A CSS `display` rule on the same element would override it and the element would never hide.
 
+**How did you change the whole look without touching the server?** Every colour, size and space is a token in `:root`, and the pages kept their element ids, so `common.js`, `dashboard.js` and the API calls work as before. The tests prove the server side.
+
+**Why host the font yourselves?** No request goes to another site, it works offline, and it isn't a new package. The licence file ships with it.
+
+**Why does `home.js` add the `.reveal` class, and not the HTML?** So without JavaScript, or with reduced motion, nothing starts out of place. The motion is an extra.
+
+**What does *Copy link* do if the browser refuses?** `copyPublicLink()` catches the error, selects the link and says to copy it with Ctrl+C or Cmd+C.
+
+**Why do table cells have `data-label` and `role`?** On phones the CSS shows each row as a card: `data-label` gives the column name next to the value, and the roles keep it a table for screen readers.
+
 ## Likely live changes
+
+**Change the main colour:** `--color-action` and `--color-action-dark` in `:root` of `public/css/style.css`. Every button and link uses them.
+
 
 **Add a status, for example "Cancelled":**
 1. `lib/validate.js`: add it to `STATUSES`.
 2. `public/js/dashboard.js`: add it to `STATUSES` and to the `counts` object in `updateTotals()`.
-3. `pages/dashboard.html`: add an `<option>` to `status-filter` and to `status`, and a totals line with `id="count-Cancelled"`.
-4. `public/css/style.css`: `--tag-cancelled-text` and `--tag-cancelled-bg` in `:root`, and a `.tag-cancelled` rule that uses them.
+3. `pages/dashboard.html`: add an `<option>` to `status-filter` and to `status`, and a totals line with `class="total-cancelled"` and a `<span id="count-Cancelled" class="total-number">`.
+4. `public/css/style.css`: `--tag-cancelled-text` and `--tag-cancelled-bg` in `:root`, a `.tag-cancelled` rule that uses them, and a `.totals .total-cancelled` edge colour.
 
 **Add a field to a request, for example an address:**
 1. `lib/validate.js`: read it, clean it and check it in `checkServiceRequest()` (with `checkIsText()` if it is optional).

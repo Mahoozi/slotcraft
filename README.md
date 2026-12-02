@@ -24,7 +24,7 @@ SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each
 - **Server-side validation** of every form, with clear messages.
 - **Rate limits:** login, register and the customer form allow 10 attempts per 10 minutes per IP address, which slows down password guessing and spam.
 - **Graceful errors:** JSON error lists for the API, a friendly 404 page, a message when the server can't be reached. Bad input never crashes the server.
-- **"Service ticket" design**, responsive from 360 px phones to wide screens.
+- **Responsive design** from 360 px phones to wide screens, a printable ticket for the customer, and a copy button for the owner's public link.
 
 ## Run it
 
@@ -113,7 +113,8 @@ slotcraft/
 │  ├─ index.html        home page
 │  ├─ login.html, register.html
 │  ├─ css/style.css     the only stylesheet; design tokens at the top
-│  └─ js/               common.js (shared helpers) + one script per page
+│  ├─ fonts/            the Inter font (woff2) and its licence, OFL.txt
+│  └─ js/               common.js (shared helpers) + one script per page (home.js is motion only)
 ├─ scripts/seed.js      fake demo data (npm run seed)
 ├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit,
 │                       booking, email, notify-wiring (*.test.js)
@@ -219,11 +220,12 @@ The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:0
 
 ## Design
 
-The design direction is a **"service ticket"**: each request looks like a tradesperson's work order. The reference number is printed like a ticket stub (signal-yellow edge, big tabular digits) and each status is a coloured tag that also shows the word, so colour is never the only signal. Everything else stays quiet: one system font, plenty of space, 44 px tap targets.
+Full-width navy bands, white cards, one blue for actions, and one memorable thing: the **ticket stub** in signal yellow with the reference number. Each status is a coloured tag that also shows the word, so colour is never the only signal. The product drawings on the home page are HTML and CSS with fake data.
 
-- **Tokens:** every colour, font size, space and radius is a CSS variable in `:root` at the top of `public/css/style.css`. No hex colours anywhere else.
-- **Responsive:** mobile first. Phone rules come first, `@media (min-width: 48rem)` adds wider layouts (home page side by side, two fields per row in the dashboard editor), and `@media (min-width: 64rem)` switches the dashboard to a 12-column grid with the tools (4 columns) beside the table (8 columns). On phones the table scrolls inside its own box. Checked at 360, 390, 768 and 1280 px.
-- **Accessibility:** a "Skip to main content" link on every page, a `<label>` for every input, field errors linked with `aria-describedby` and `aria-invalid`, message boxes with `role="alert"`, a visible focus outline everywhere, focus moved to the message or the thank-you heading after sending, saving or deleting (and back to the opening button on *Cancel*), long names that wrap instead of widening the page, and the two animations (the busy spinner and the reference stub fading in) turned off under `prefers-reduced-motion: reduce`.
+- **Tokens:** every colour, font size, space, radius and shadow is a CSS variable in `:root` at the top of `public/css/style.css`. No hex colours anywhere else.
+- **Font:** [Inter](https://rsms.me/inter/), under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`). We host the file ourselves, so no request goes to another site.
+- **Responsive:** mobile first, with wider layouts at 48rem and 64rem. On phones each dashboard row is a card; from 48rem it is a table. Checked at 360, 390, 768 and 1280 px.
+- **Accessibility:** a "Skip to main content" link on every page, a `<label>` for every input, field errors linked with `aria-describedby` and `aria-invalid`, message boxes with `role="alert"`, a visible focus outline everywhere (white on navy), focus moved to the message or the thank-you heading after sending, saving or deleting (and back to the opening button on *Cancel*), long names that wrap instead of widening the page, and all motion turned off under `prefers-reduced-motion: reduce`.
 
 `ARCHITECTURE.md` section 6 has the full design system.
 
