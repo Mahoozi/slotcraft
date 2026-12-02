@@ -703,7 +703,6 @@ th {
 
 /* Grids: one column on phones; the @media blocks below add columns. */
 .hero,
-.home-grid,
 .dashboard,
 .form-grid {
   display: grid;
@@ -723,7 +722,6 @@ th {
 }
 
 /* The grid gap already spaces these cards. */
-.home-grid .card,
 .dashboard .card {
   margin-bottom: 0;
 }
@@ -747,6 +745,11 @@ main.home {
 .band-navy {
   color: var(--color-on-dark);
   background-color: var(--color-navy);
+}
+
+/* A lighter navy, so the last band does not melt into the footer. */
+.band-raised {
+  background-color: var(--color-navy-raised);
 }
 
 .band-navy :focus-visible {
@@ -1065,19 +1068,110 @@ main.home {
   margin: var(--space-3) 0 0;
 }
 
-.steps {
-  padding-left: var(--space-6);
-  margin: 0 0 var(--space-8);
+.band-surface {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-line);
 }
 
-.steps li {
-  margin-bottom: var(--space-2);
-  padding-left: var(--space-1);
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--color-on-dark-muted);
 }
 
-.steps li::marker {
-  font-weight: 700;
+.facts strong {
+  display: block;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-dark);
+}
+
+/* Steps in order, joined by a line. */
+.timeline {
+  display: grid;
+  gap: var(--space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+
+.timeline li {
+  position: relative;
+  padding-left: var(--space-16);
+  counter-increment: step;
+}
+
+.timeline li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1; /* over the line */
+  width: var(--tap);
+  line-height: var(--tap);
+  font-weight: 800;
+  text-align: center;
+  color: var(--color-surface);
+  background-color: var(--color-action);
+  border-radius: 50%;
+}
+
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tap) / 2 - 1px);
+  top: var(--tap);
+  bottom: calc(-1 * var(--space-8));
+  width: 2px;
+  background-color: var(--color-line);
+}
+
+.timeline h3,
+.trade-cards h3 {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.trade-cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trade-cards .card {
+  margin: 0;
+}
+
+.trade-cards .icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-3);
   color: var(--color-action);
+}
+
+.cta {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.cta h2 {
+  margin-bottom: var(--space-2);
+}
+
+.cta p {
+  margin: 0;
+  color: var(--color-on-dark-muted);
 }
 
 /* ---------- 6. Wider screens and reduced motion ---------- */
@@ -1108,8 +1202,27 @@ main.home {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .home-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .timeline,
+  .trade-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* The steps sit side by side, so the line runs across. */
+  .timeline li {
+    padding: var(--space-16) 0 0;
+  }
+
+  .timeline li:not(:last-child)::after {
+    left: var(--tap);
+    right: calc(-1 * var(--space-8));
+    top: calc(var(--tap) / 2 - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .cta {
+    grid-template-columns: 1fr auto;
   }
 
   /* Editor: two fields per row; the problem and notes boxes use the full width.
@@ -1143,6 +1256,10 @@ main.home {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-16);
     margin-bottom: var(--space-24);
+  }
+
+  .facts {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .feature-flip .mock {

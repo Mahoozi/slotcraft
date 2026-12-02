@@ -136,35 +136,53 @@
       </div>
     </section>
 
-    <div class="band"><div class="band-inner">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li>You create an account and get your own public page, like <a href="/r/rapid-plumbing">/r/rapid-plumbing</a>.</li>
-      <li>Customers open it, describe the problem and get a reference number. No account needed.</li>
-      <li>You see the request on your dashboard, call back, and move it to <em>Scheduled</em>, then <em>Completed</em>.</li>
-    </ol>
-
-    <div class="home-grid">
-      <section class="card" aria-labelledby="customers-heading">
-        <h2 id="customers-heading">For customers</h2>
-        <p>No account needed. Open your contractor's page and describe the problem.</p>
-        <p>Demo pages (fake businesses):</p>
-        <ul>
-          <li><a href="/r/rapid-plumbing">Rapid Plumbing</a></li>
-          <li><a href="/r/nord-heating">Nord Heating</a></li>
+    <!-- Facts about the app. The final numbers are in the HTML; home.js only animates them. -->
+    <section class="band band-navy" aria-labelledby="facts-heading">
+      <div class="band-inner">
+        <h2 id="facts-heading" class="section-title">What you get</h2>
+        <ul class="facts">
+          <li><strong><span data-count="4">4</span></strong> time slots a day on your page</li>
+          <li><strong><span data-count="4">4</span></strong> statuses, from New to Completed</li>
+          <li><strong>0</strong> accounts needed for your customers</li>
+          <li><strong><span data-count="24">24</span>/7</strong> your page takes requests while you work or sleep</li>
         </ul>
-      </section>
+      </div>
+    </section>
 
-      <section class="card" aria-labelledby="owners-heading">
-        <h2 id="owners-heading">For business owners</h2>
-        <p>Create an account to get your own public page and a private dashboard.</p>
-        <p>
-          <a class="button" href="/register.html">Create an account</a>
-          <a class="button button-secondary" href="/login.html">Log in</a>
+    <section class="band" aria-labelledby="how-heading">
+      <div class="band-inner">
+        <h2 id="how-heading" class="section-title">How it works</h2>
+        <ol class="timeline">
+          <li><h3>Create your page</h3><p>Sign up with your business name and get your own address, like <a href="/r/rapid-plumbing">/r/rapid-plumbing</a>.</p></li>
+          <li><h3>Share the link</h3><p>Customers describe the problem, pick a time and get a reference number.</p></li>
+          <li><h3>Call back and book</h3><p>Move the request to Scheduled, then to Completed when the job is done.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band-surface" aria-labelledby="trades-heading">
+      <div class="band-inner">
+        <h2 id="trades-heading" class="section-title">Made for two trades</h2>
+        <div class="trade-cards">
+          <article class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h8a5 5 0 0 1 5 5v8M3 14h6a1 1 0 0 1 1 1v6M3 6v10M8 21h10"/></svg><h3>Plumbing</h3><p>Pipes, drains and water heaters.</p><p><a href="/r/rapid-plumbing">See Rapid Plumbing</a></p></article>
+          <article class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></svg><h3>HVAC</h3><p>Heating, cooling and ventilation.</p><p><a href="/r/nord-heating">See Nord Heating</a></p></article>
+          <article class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .9-1 1.700M12 17v.01"/></svg><h3>Not sure?</h3><p>Customers can choose “Not sure” and describe what they see. You decide who to send.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-navy band-raised" aria-labelledby="try-heading">
+      <div class="band-inner cta">
+        <div>
+          <h2 id="try-heading" class="section-title">See it as a customer</h2>
+          <p>Send a test request to a fake business. It takes about a minute.</p>
+        </div>
+        <p class="button-row">
+          <a class="button" href="/r/rapid-plumbing">Try a demo page</a>
+          <a class="button button-on-dark" href="/register.html">Create an account</a>
         </p>
-      </section>
-    </div>
-    </div></div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
