@@ -1,6 +1,6 @@
 # SlotCraft architecture
 
-The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Changing anything in this document needs both of us to agree.
+The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Until Dec 1, 2026, changing anything in this document needed both of us to agree; since then Yousif maintains it (see section 5).
 
 - **Team:** Yousif (`Mahoozi`) and Franko (François Moubarak)
 - **Stack:** HTML, CSS and plain JavaScript in the browser; Node.js and Express on the server, with `express-session` and `bcryptjs`. Data is stored in JSON files, not a database. There is no front-end framework and no build step.
@@ -16,6 +16,7 @@ slotcraft/
 ├─ .env.example           Y          every environment variable, with a safe example value
 ├─ .gitignore             Y
 ├─ README.md              Y
+├─ DEMO-GUIDE.md          Y          live demo steps and oral-defense questions (planned for F)
 ├─ ARCHITECTURE.md        Y          (section 6, design system: F)
 ├─ lib/                              server logic; only auth-check.js knows about req/res
 │  ├─ store.js            Y          the ONLY code that reads/writes data/*.json
@@ -193,6 +194,8 @@ Before every commit, `npm start` must work and the page you changed must work in
 | **Leave as is** | `AI-USE.md`, `AI-LOG.md` (team notes, edited by hand only) | same |
 
 If you need a change in a file the other person owns, ask them, or agree on it in your PR description before you make it.
+
+**From Dec 1, 2026, Yousif maintains every file in the repository**, including the ones marked F above. The table and the owner column in section 1 stay as a record of who built what: Franko's merged work remains his in the Git history.
 
 ## 6. Design system (owned by Franko)
 
