@@ -345,7 +345,7 @@ We hide things with the HTML `hidden` attribute, so CSS must **never** set `disp
 
 ### Accessibility
 - A skip link is the first thing on every page and jumps to `<main id="main">`.
-- Focus: a 3 px ink outline with `:focus-visible` on everything, white on navy. `scroll-padding-top` keeps the focused element out from under the sticky header.
+- Focus: a 3 px ink outline with `:focus-visible` on everything, white on navy. `scroll-padding-top` keeps the focused element out from under the sticky page header and the sticky table head.
 - Focus follows the action: after sending, saving or deleting, it moves to the message box or the thank-you heading, and *Cancel* in the editor returns it to the button that opened it.
 - Every input has a `<label for>`.
 - Phone cards are still a table for screen readers: the rows and cells have `role` attributes, because `display: block` can make a browser drop the table meaning.
@@ -404,4 +404,4 @@ Every page copies this exactly. Only the `<nav>` links change per page. The skip
 </footer>
 ```
 
-The page you are on has `aria-current="page"` on its link. On the dashboard, the brand links to `/dashboard` and the nav (`aria-label="Account"`) holds "Signed in as …" and the Log out button. The customer page (`/r/:slug`) has no nav, because customers don't log in.
+The page you are on has `aria-current="page"` on its link. On the dashboard, the brand links to `/dashboard` and the nav (`aria-label="Account"`) holds "Signed in as …" and the Log out button. The customer page (`/r/:slug`) has no nav, because customers don't log in. These two pages leave the Account column out of the footer.

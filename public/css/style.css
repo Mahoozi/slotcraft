@@ -655,7 +655,7 @@ button[aria-busy="true"]::after {
   }
 }
 
-/* Table: scrolls sideways inside its own box on phones, never the whole page. */
+/* Table: cards on phones; from 48rem a table that scrolls inside its own box, never the whole page. */
 .table-wrap {
   overflow-x: auto;
 }
@@ -780,9 +780,8 @@ td .button-danger:hover {
   row-gap: 0;
 }
 
-/* Grid items won't shrink below their content by default, so a wide table
-   would push the page wider than the phone. min-width: 0 lets them shrink,
-   and the table scrolls inside .table-wrap instead. */
+/* Grid items won't shrink below their content by default, so a wide table would push
+   the page wider. min-width: 0 lets them shrink, and the table scrolls inside .table-wrap. */
 .dashboard-tools,
 .dashboard-list {
   min-width: 0;
@@ -1496,6 +1495,12 @@ main.not-found {
     gap: var(--space-8);
   }
 
+  /* A long business name never squeezes the copy button. */
+  .dashboard-head > div:last-child {
+    flex: none;
+    max-width: 14rem;
+  }
+
   .facts {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1529,6 +1534,15 @@ main.not-found {
 
 /* Phones: each table row becomes a small card, so nothing scrolls sideways. */
 @media (max-width: 47.99rem) {
+  /* Only the name fits in the header; "Signed in as" is still read out. */
+  .signed-in-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .table-wrap table,
   .table-wrap tbody,
   .table-wrap tr,
@@ -1576,6 +1590,7 @@ main.not-found {
   .table-wrap {
     max-height: 75vh;
     overflow-y: auto;
+    scroll-padding-top: var(--space-12); /* a focused row button never stops under the sticky head */
   }
 
   /* Tighter cells, so the whole table fits on a tablet, Delete button included. */
@@ -1625,9 +1640,14 @@ main.not-found {
     display: none;
   }
 
-  .band-navy {
+  .page-band {
     color: var(--color-ink);
     background-color: transparent;
+  }
+
+  /* Other navy bands print as they are, so their light text stays readable. */
+  .band-navy:not(.page-band) {
+    print-color-adjust: exact;
   }
 
   .request-page > .card {

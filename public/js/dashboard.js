@@ -8,6 +8,7 @@ const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 let allRequests = []; // every request of this owner, newest first
 let ownerSlug = ""; // the owner's public page slug, used to ask which slots are free
 let editingId = null; // null = adding a new request; otherwise the id being edited
+let copyMessageTimer = null; // clears "Link copied." after a few seconds
 let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
 
 // If the session expired, go back to the login page.
@@ -36,18 +37,21 @@ async function loadOwner() {
   const link = document.getElementById("public-link");
   link.href = "/r/" + result.data.slug;
   link.textContent = window.location.origin + "/r/" + result.data.slug;
+  document.getElementById("copy-link").disabled = false; // there is a link to copy now
 }
 
 // Copies the public link. Some browsers refuse, so then we select it for the owner to copy.
 async function copyPublicLink() {
-  if (ownerSlug === "") {
-    return; // the link is not loaded yet
-  }
   const link = document.getElementById("public-link");
   const status = document.getElementById("copy-status"); // role="status": screen readers say it
+  status.textContent = ""; // so a second copy is announced again
+  clearTimeout(copyMessageTimer);
   try {
     await navigator.clipboard.writeText(link.href);
     status.textContent = "Link copied.";
+    copyMessageTimer = setTimeout(function () {
+      status.textContent = "";
+    }, 4000);
   } catch (error) {
     window.getSelection().selectAllChildren(link);
     status.textContent = "The link is selected. Copy it with Ctrl+C or Cmd+C.";

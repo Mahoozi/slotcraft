@@ -15,7 +15,7 @@
       <a class="brand" translate="no" href="/dashboard">SlotCraft</a>
       <nav aria-label="Account">
         <ul>
-          <li class="signed-in">Signed in as <span id="owner-name">…</span></li>
+          <li class="signed-in"><span class="signed-in-words">Signed in as </span><span id="owner-name">…</span></li>
           <li><button type="button" class="button-link" onclick="logOut()">Log out</button></li>
         </ul>
       </nav>
@@ -29,7 +29,7 @@
         <p>Your public request page: <a id="public-link" href="/">Loading…</a></p>
       </div>
       <div>
-        <button id="copy-link" type="button" class="button-secondary" onclick="copyPublicLink()">Copy link</button>
+        <button id="copy-link" type="button" class="button-secondary" onclick="copyPublicLink()" disabled>Copy link</button>
         <p id="copy-status" class="muted" role="status"></p>
       </div>
     </div>
@@ -205,13 +205,6 @@
           <li><a href="/">Home</a></li>
           <li><a href="/r/rapid-plumbing">Demo page: Rapid Plumbing</a></li>
           <li><a href="/r/nord-heating">Demo page: Nord Heating</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Account</h2>
-        <ul>
-          <li><a href="/login.html">Log in</a></li>
-          <li><a href="/register.html">Create an account</a></li>
         </ul>
       </div>
       <div>
