@@ -5,8 +5,12 @@
 // Same list as the server (lib/validate.js).
 const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
+// Dates in the visitor's own format, e.g. "Dec 2, 2026" in English.
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
 let allRequests = []; // every request of this owner, newest first
 let editingId = null; // null = adding a new request; otherwise the id being edited
+let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
 
 // If the session expired, go back to the login page.
 function goToLoginIfLoggedOut(result) {
@@ -25,6 +29,7 @@ async function loadOwner() {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("public-link").textContent = "Not available. Reload the page to try again.";
     return;
   }
   document.getElementById("owner-name").textContent = result.data.name;
@@ -39,6 +44,7 @@ async function loadRequests() {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("shown-count").textContent = "Could not load your requests. Reload the page to try again.";
     return;
   }
   allRequests = result.data.requests;
@@ -82,8 +88,9 @@ function showRequests() {
     }
   }
 
+  const word = allRequests.length === 1 ? "request" : "requests";
   document.getElementById("shown-count").textContent =
-    `Showing ${shown} of ${allRequests.length} requests`;
+    `Showing ${shown} of ${allRequests.length} ${word}`;
 
   // Two kinds of empty: no requests at all, or none that match the search.
   const empty = document.getElementById("empty-message");
@@ -141,10 +148,15 @@ function buildRow(request) {
   badge.textContent = request.status;
   statusCell.appendChild(badge);
 
-  if (request.preferredDate === "") {
-    addCell(row, "None");
-  } else {
-    addCell(row, request.preferredDate);
+  const dateCell = addCell(row, "None");
+  if (request.preferredDate !== "") {
+    // <time> keeps the exact date for machines; people read the formatted one.
+    // "T00:00" makes it local midnight, so the day never shifts with the time zone.
+    const time = document.createElement("time");
+    time.dateTime = request.preferredDate;
+    time.textContent = dateFormat.format(new Date(request.preferredDate + "T00:00"));
+    dateCell.textContent = "";
+    dateCell.appendChild(time);
   }
 
   const actionsCell = addCell(row, "");
@@ -201,6 +213,7 @@ function fillEditor(request) {
   hideMessages("editor-message");
   updateProblemCounter();
 
+  editorOpener = document.activeElement;
   document.getElementById("editor").hidden = false;
   document.getElementById("name").focus(); // jump to the form
 }
@@ -227,6 +240,21 @@ function startEdit(id) {
 function closeEditor() {
   document.getElementById("editor").hidden = true;
   editingId = null;
+  // Focus was inside the form we just hid: put it back on the button that opened it.
+  // Safari does not focus a clicked button, so then "Add a request" gets the focus.
+  if (editorOpener !== null && editorOpener.isConnected && editorOpener !== document.body) {
+    editorOpener.focus();
+  } else {
+    document.getElementById("add-button").focus();
+  }
+  editorOpener = null;
+}
+
+// Shows a success or error message above the dashboard and moves focus to it,
+// because the button that had focus may be gone (closed editor, deleted row).
+function showPageMessage(messages, kind) {
+  showMessages("page-message", messages, kind);
+  document.getElementById("page-message").focus();
 }
 
 // Save: POST for a new request, PUT for an edited one.
@@ -242,6 +270,7 @@ async function saveRequest(event) {
   }
   if (errors.length > 0) {
     showMessages("editor-message", errors, "error");
+    document.getElementById("editor-message").focus();
     return;
   }
 
@@ -264,11 +293,12 @@ async function saveRequest(event) {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("editor-message", errorsFrom(result), "error");
+    document.getElementById("editor-message").focus();
     return;
   }
 
   closeEditor();
-  showMessages("page-message", ["Request saved."], "success");
+  showPageMessage(["Request saved."], "success");
   await loadRequests(); // reload so the table shows what the server saved
 }
 
@@ -285,14 +315,14 @@ async function deleteRequest(id) {
   const result = await sendToServer("DELETE", "/api/requests/" + encodeURIComponent(id));
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
-    showMessages("page-message", errorsFrom(result), "error");
+    showPageMessage(errorsFrom(result), "error");
     return;
   }
 
   if (editingId === id) {
     closeEditor();
   }
-  showMessages("page-message", ["Request deleted."], "success");
+  showPageMessage(["Request deleted."], "success");
   await loadRequests();
 }
 

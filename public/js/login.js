@@ -10,10 +10,14 @@ async function logIn(event) {
 
   // Quick checks in the browser. The server checks again.
   const errors = [];
-  if (!emailPattern.test(email)) {
+  const emailWrong = !emailPattern.test(email);
+  const passwordWrong = password === "";
+  markInvalid("email", emailWrong);
+  markInvalid("password", passwordWrong);
+  if (emailWrong) {
     errors.push("Enter a valid email address.");
   }
-  if (password === "") {
+  if (passwordWrong) {
     errors.push("Enter your password.");
   }
   if (errors.length > 0) {

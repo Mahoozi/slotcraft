@@ -12,21 +12,20 @@ async function register(event) {
   const passwordAgain = document.getElementById("password-again").value;
 
   // Quick checks in the browser. The server checks again.
+  // Each check: the field it belongs to, whether it failed, and its message.
+  const checks = [
+    ["owner-name", name.length < 2 || name.length > 60, "Enter your name (2 to 60 characters)."],
+    ["business-name", businessName.length < 2 || businessName.length > 60, "Enter your business name (2 to 60 characters)."],
+    ["email", !emailPattern.test(email), "Enter a valid email address."],
+    ["password", password.length < 8 || password.length > 72, "The password must be 8 to 72 characters."],
+    ["password-again", password !== passwordAgain, "The two passwords are not the same."],
+  ];
   const errors = [];
-  if (name.length < 2 || name.length > 60) {
-    errors.push("Enter your name (2 to 60 characters).");
-  }
-  if (businessName.length < 2 || businessName.length > 60) {
-    errors.push("Enter your business name (2 to 60 characters).");
-  }
-  if (!emailPattern.test(email)) {
-    errors.push("Enter a valid email address.");
-  }
-  if (password.length < 8 || password.length > 72) {
-    errors.push("The password must be 8 to 72 characters.");
-  }
-  if (password !== passwordAgain) {
-    errors.push("The two passwords are not the same.");
+  for (const [fieldId, failed, message] of checks) {
+    markInvalid(fieldId, failed);
+    if (failed) {
+      errors.push(message);
+    }
   }
   if (errors.length > 0) {
     showMessages("register-message", errors, "error");
