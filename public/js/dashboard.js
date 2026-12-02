@@ -26,6 +26,7 @@ async function loadOwner() {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("public-link").textContent = "Not available. Reload the page to try again.";
     return;
   }
   document.getElementById("owner-name").textContent = result.data.name;
@@ -40,6 +41,7 @@ async function loadRequests() {
   if (goToLoginIfLoggedOut(result)) return;
   if (!result.ok) {
     showMessages("page-message", errorsFrom(result), "error");
+    document.getElementById("shown-count").textContent = "Could not load your requests. Reload the page to try again.";
     return;
   }
   allRequests = result.data.requests;
@@ -83,8 +85,9 @@ function showRequests() {
     }
   }
 
+  const word = allRequests.length === 1 ? "request" : "requests";
   document.getElementById("shown-count").textContent =
-    `Showing ${shown} of ${allRequests.length} requests`;
+    `Showing ${shown} of ${allRequests.length} ${word}`;
 
   // Two kinds of empty: no requests at all, or none that match the search.
   const empty = document.getElementById("empty-message");
