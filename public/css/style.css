@@ -152,6 +152,18 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* The calendar button inside a date field: the ring goes around the whole field. */
+input[type="date"]:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* A double tap on a button or link does not zoom the page. */
+a,
+button {
+  touch-action: manipulation;
+}
+
 /* "Skip to main content": off screen until a keyboard user tabs to it. */
 .skip-link {
   position: absolute;
@@ -292,10 +304,6 @@ main {
   max-width: 48rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) var(--space-8);
-}
-
-main.narrow {
-  max-width: 32rem;
 }
 
 main.wide {
@@ -448,6 +456,7 @@ button,
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
 button:hover,
@@ -791,6 +800,11 @@ td .button-danger:hover {
 /* Business name on the left, copy button on the right (under it on phones). */
 .dashboard-head {
   margin-bottom: var(--space-4);
+}
+
+/* Lets a very long business name break instead of widening the page. */
+.dashboard-head > div {
+  min-width: 0;
 }
 
 .dashboard-head h1 {
@@ -1568,6 +1582,10 @@ main.not-found {
   .table-wrap th,
   .table-wrap td {
     padding: var(--space-3) var(--space-2);
+  }
+
+  .dashboard-list {
+    padding: var(--space-6) var(--space-4);
   }
 
   /* A long name goes on two lines; the phone number stays on one. */
