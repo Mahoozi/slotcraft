@@ -5,10 +5,8 @@
 // Same list as the server (lib/validate.js).
 const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 
-// Dates in the visitor's own format, e.g. "Dec 2, 2026" in English.
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
-
 let allRequests = []; // every request of this owner, newest first
+let ownerSlug = ""; // the owner's public page slug, used to ask which slots are free
 let editingId = null; // null = adding a new request; otherwise the id being edited
 let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
 
@@ -34,6 +32,7 @@ async function loadOwner() {
   }
   document.getElementById("owner-name").textContent = result.data.name;
   document.getElementById("business-title").textContent = result.data.businessName;
+  ownerSlug = result.data.slug;
   const link = document.getElementById("public-link");
   link.href = "/r/" + result.data.slug;
   link.textContent = window.location.origin + "/r/" + result.data.slug;
@@ -66,7 +65,7 @@ function matchesFilters(request, searchText, statusFilter, tradeFilter) {
   }
   const searchable = (
     request.customerName + " " + request.email + " " + request.phone + " " +
-    request.problem + " " + request.reference
+    request.problem + " " + request.reference + " " + slotLabel(request.preferredSlot)
   ).toLowerCase();
   return searchable.includes(searchText);
 }
@@ -150,11 +149,10 @@ function buildRow(request) {
 
   const dateCell = addCell(row, "None");
   if (request.preferredDate !== "") {
-    // <time> keeps the exact date for machines; people read the formatted one.
-    // "T00:00" makes it local midnight, so the day never shifts with the time zone.
+    // <time> keeps the exact date for machines; people read e.g. "Dec 4, 2026, 10 am–12 pm".
     const time = document.createElement("time");
     time.dateTime = request.preferredDate;
-    time.textContent = dateFormat.format(new Date(request.preferredDate + "T00:00"));
+    time.textContent = formatDateAndSlot(request.preferredDate, request.preferredSlot, { dateStyle: "medium" });
     dateCell.textContent = "";
     dateCell.appendChild(time);
   }
@@ -213,6 +211,7 @@ function fillEditor(request) {
   }
   hideMessages("editor-message");
   updateProblemCounter();
+  editorDateChanged();
 
   editorOpener = document.activeElement;
   document.getElementById("editor").hidden = false;
@@ -236,6 +235,18 @@ function startEdit(id) {
   editingId = id;
   document.getElementById("editor-heading").textContent = "Edit request " + request.reference;
   fillEditor(request);
+}
+
+// Disables the slots booked on the editor's date. The edited request's own slot
+// stays free while its date is unchanged.
+function editorDateChanged() {
+  const date = valueOf("preferred-date");
+  let keepSlot = "";
+  const request = editingId === null ? null : findRequest(editingId);
+  if (request !== null && request.preferredDate === date) {
+    keepSlot = request.preferredSlot || "";
+  }
+  loadSlotAvailability(ownerSlug, date, "preferred-slot", keepSlot);
 }
 
 function closeEditor() {
@@ -295,6 +306,9 @@ async function saveRequest(event) {
   if (!result.ok) {
     showMessages("editor-message", errorsFrom(result), "error");
     document.getElementById("editor-message").focus();
+    if (result.status === 409) {
+      editorDateChanged(); // show the slot that was just taken as booked
+    }
     return;
   }
 

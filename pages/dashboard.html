@@ -32,7 +32,7 @@
         <h2 id="tools-heading">Find requests</h2>
 
         <div class="field">
-          <label for="search">Search <span class="hint">(name, phone, email, problem, ref)</span></label>
+          <label for="search">Search <span class="hint">(name, phone, email, problem, ref, time)</span></label>
           <input id="search" type="search" autocomplete="off" maxlength="100" oninput="showRequests()">
         </div>
 
@@ -81,7 +81,7 @@
                 <th scope="col">Customer</th>
                 <th scope="col">Trade</th>
                 <th scope="col">Status</th>
-                <th scope="col">Preferred date</th>
+                <th scope="col">Date and time</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
@@ -136,7 +136,8 @@
           <div class="field">
             <label for="preferred-date">Preferred date <span class="hint">(optional, past dates allowed)</span></label>
             <input id="preferred-date" type="date" aria-describedby="preferred-date-error"
-                   onblur="liveCheck('preferred-date', true)" oninput="liveCheckIfInvalid('preferred-date', true)">
+                   onblur="liveCheck('preferred-date', true)" oninput="liveCheckIfInvalid('preferred-date', true)"
+                   onchange="editorDateChanged()">
             <p id="preferred-date-error" class="field-error"></p>
           </div>
 
