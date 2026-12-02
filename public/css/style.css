@@ -1226,6 +1226,55 @@ main.auth {
   margin: var(--space-6) 0 0;
 }
 
+/* Request page: a navy band with the business name, and the form card over its edge. */
+main.request-page {
+  max-width: none;
+  padding: 0 0 var(--space-12);
+}
+
+.page-band {
+  padding: var(--space-8) var(--space-4) var(--space-16);
+}
+
+.page-band > *,
+.request-page > .card,
+.request-page > .message {
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Pulled up over the band. The sides keep the same margin as the text on phones. */
+.request-page > .card,
+.request-page > .message {
+  position: relative;
+  width: calc(100% - 2 * var(--space-4));
+  margin-top: calc(-1 * var(--space-12));
+}
+
+.request-page > .card {
+  box-shadow: var(--shadow-raised);
+}
+
+/* The confirmation: a ticket with a yellow top edge and the number in full size. */
+.ticket {
+  border-top: 8px solid var(--color-signal);
+}
+
+.ticket h2 {
+  font-size: var(--text-xl);
+}
+
+.ticket .ref-stub {
+  display: block;
+  width: fit-content;
+  font-size: var(--text-2xl);
+}
+
+#booked-time {
+  font-weight: 700;
+}
+
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
   .footer-inner {
@@ -1369,5 +1418,26 @@ main.auth {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* "Print this ticket": only the ticket goes on paper. */
+@media print {
+  .notice-bar,
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .ticket button {
+    display: none;
+  }
+
+  .band-navy {
+    color: var(--color-ink);
+    background-color: transparent;
+  }
+
+  .request-page > .card {
+    margin-top: 0;
+    box-shadow: none;
   }
 }
