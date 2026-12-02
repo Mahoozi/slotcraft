@@ -26,14 +26,26 @@ document.getElementById("demo-send").onclick = function () {
 
 /* ---------- 2. Motion ---------- */
 
+// "What you get": the numbers count and the bars fill, again every 3 seconds.
+const FACTS_LOOP = 3000; // milliseconds
+const factsList = document.querySelector(".facts");
+let factsRun = 0; // goes up at each replay, so an older count stops
+let factsTimer = null;
+let factsOnScreen = false;
+let factsPaused = false;
+
 // Counts to the number already written in the HTML (from data-from, or from 0).
 function countUp(element) {
   const end = Number(element.dataset.count);
   const from = Number(element.dataset.from || 0);
   const duration = 1400; // milliseconds
+  const run = factsRun;
   let start = null;
 
   function step(time) {
+    if (run !== factsRun) {
+      return; // a newer replay has started
+    }
     if (start === null) {
       start = time;
     }
@@ -44,6 +56,42 @@ function countUp(element) {
     }
   }
   requestAnimationFrame(step);
+}
+
+function playFacts() {
+  factsRun++;
+  factsList.classList.add("waiting"); // the bars jump back to the start...
+  factsList.getBoundingClientRect(); // (makes the browser apply that now)
+  factsList.classList.remove("waiting"); // ...and fill again, one by one
+  factsList.querySelectorAll("[data-count]").forEach(countUp);
+}
+
+// Plays only while the section is on screen and not paused.
+function updateFactsLoop() {
+  clearInterval(factsTimer);
+  if (factsOnScreen && !factsPaused) {
+    playFacts();
+    factsTimer = setInterval(playFacts, FACTS_LOOP);
+  }
+}
+
+function startFactsLoop() {
+  // Motion that never stops needs a way to pause it. Made here: without motion there is no button.
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button-on-dark facts-pause";
+  button.textContent = "Pause animation";
+  button.onclick = function () {
+    factsPaused = !factsPaused;
+    button.textContent = factsPaused ? "Play animation" : "Pause animation";
+    updateFactsLoop();
+  };
+  factsList.after(button);
+
+  new IntersectionObserver(function (entries) {
+    factsOnScreen = entries[entries.length - 1].isIntersecting;
+    updateFactsLoop();
+  }, { threshold: 0.2 }).observe(factsList);
 }
 
 // Writes the text again, one letter at a time.
@@ -68,7 +116,6 @@ function setPlace(element) {
 // Starts everything inside a part of the page that just came into view.
 function show(part) {
   part.classList.add("shown");
-  part.querySelectorAll("[data-count]").forEach(countUp);
   part.querySelectorAll("[data-type]").forEach(typeText);
 }
 
@@ -109,4 +156,5 @@ function startMotion() {
 // People who asked for less motion get the finished page: nothing moves.
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   startMotion();
+  startFactsLoop();
 }

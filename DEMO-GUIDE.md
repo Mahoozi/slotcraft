@@ -132,7 +132,9 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 **Does *Send request* on the home page send something?** No. It is a small demo in `home.js`: `pickSlot()` marks the chosen slot with `aria-pressed`, and the button shows an example ticket. The real form is on `/r/rapid-plumbing`.
 
-**How do the numbers in "What you get" move?** An `IntersectionObserver` tells us when a fifth of the part is on screen. `show()` adds `.shown` (the CSS does the slide and the bars) and `countUp()` changes the number with `requestAnimationFrame`. The final number is already in the HTML.
+**How do the numbers in "What you get" move?** An `IntersectionObserver` tells us when the list is on screen. `playFacts()` then runs at once and every 3 seconds (`setInterval`, `FACTS_LOOP` in `home.js`): the bars go back and fill again, and `countUp()` changes the numbers with `requestAnimationFrame`. Off screen, the timer is cleared. The final numbers are already in the HTML.
+
+**Why is there a *Pause animation* button?** Motion that starts by itself and lasts more than 5 seconds must have a way to stop it (WCAG 2.2.2). With reduced motion nothing moves, so there is no button.
 
 **What does *Copy link* do if the browser refuses?** `copyPublicLink()` catches the error, selects the link and says to copy it with Ctrl+C or Cmd+C.
 

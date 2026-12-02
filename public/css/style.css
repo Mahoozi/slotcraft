@@ -1304,6 +1304,11 @@ main.home {
   color: var(--color-on-dark);
 }
 
+.facts-pause {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-sm);
+}
+
 /* A row of small bars under each number: 4 slots, 4 statuses, 0 accounts, 24 hours. */
 .meter {
   display: flex;
@@ -1342,12 +1347,13 @@ main.home {
   background-color: transparent;
 }
 
-/* Before: the bars are dim, and fill up one by one. The "0" bars are full, and empty. */
-.reveal:not(.shown) .meter i {
+/* The start of each replay: dim bars, then they fill up one by one. The "0" bars start full, then empty. */
+.waiting .meter i {
   opacity: 0.2;
+  transition: none;
 }
 
-.reveal:not(.shown) .meter-empty i {
+.waiting .meter-empty i {
   opacity: 1;
   background-color: currentColor;
 }
