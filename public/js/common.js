@@ -96,6 +96,16 @@ function todayString() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+// Both a date and a slot, or neither.
+function checkDateSlotPair() {
+  const hasDate = valueOf("preferred-date") !== "";
+  const hasSlot = valueOf("preferred-slot") !== "";
+  if (hasDate !== hasSlot) {
+    return "Choose both a date and a time slot, or neither.";
+  }
+  return "";
+}
+
 // Returns the problem with one field, or "" if it is fine.
 // allowPastDate is true only on the owner's dashboard.
 function checkCustomerField(fieldId, value, allowPastDate) {
@@ -131,23 +141,17 @@ function checkCustomerField(fieldId, value, allowPastDate) {
         return "Problem description must be at most 500 characters.";
       }
       return "";
-    // Date and slot go together: the message goes on the one that is missing.
+    // Date and slot go together: both fields use the same pair rule.
     case "preferred-date":
       if (value !== "" && !allowPastDate && value < todayString()) {
         return "The preferred date cannot be in the past.";
       }
-      if (value === "" && valueOf("preferred-slot") !== "") {
-        return "Choose both a date and a time slot, or neither.";
-      }
-      return "";
+      return checkDateSlotPair();
     case "preferred-slot":
       if (value !== "" && !SLOTS.includes(value)) {
         return "Choose a time slot from the list.";
       }
-      if (value === "" && valueOf("preferred-date") !== "") {
-        return "Choose both a date and a time slot, or neither.";
-      }
-      return "";
+      return checkDateSlotPair();
     default:
       return "";
   }
@@ -210,7 +214,7 @@ function checkAllCustomerFields(allowPastDate) {
   for (const fieldId of customerFieldIds) {
     const message = checkCustomerField(fieldId, valueOf(fieldId), allowPastDate);
     showFieldError(fieldId, message);
-    if (message !== "") {
+    if (message !== "" && !errors.includes(message)) { // the pair message once, not twice
       errors.push(message);
     }
   }
