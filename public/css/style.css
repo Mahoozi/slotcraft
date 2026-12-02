@@ -76,6 +76,8 @@
 
   --duration-fast: 150ms;
   --duration: 300ms;
+  --duration-slow: 700ms; /* things that arrive once: home page parts, the ticket */
+  --stagger: 80ms; /* wait between neighbours that arrive one after another */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -456,7 +458,13 @@ button,
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+/* A small push, so a click is felt at once. */
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.97);
 }
 
 button:hover,
@@ -645,13 +653,18 @@ button[aria-busy="true"]::after {
   border-left: 6px solid var(--color-signal);
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
   box-shadow: var(--shadow-ticket);
-  animation: stub-in 0.4s ease-out;
+  animation: stub-in var(--duration-slow) var(--ease);
 }
 
+/* The ticket comes out from the top, like from a printer. */
 @keyframes stub-in {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(calc(-1 * var(--space-4)));
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }
 
@@ -1111,14 +1124,83 @@ main.home {
   box-shadow: var(--shadow-card);
 }
 
-/* home.js: the drawings slide up a little when they come into view. They are never invisible. */
+/* Motion on the home page. home.js adds .reveal and .pop, then .shown when the part comes
+   into view. --i is the place in the row: neighbours arrive one after another. */
 .reveal {
-  transform: translateY(var(--space-8));
-  transition: transform var(--duration) var(--ease);
+  transition: opacity var(--duration-slow) var(--ease), transform var(--duration-slow) var(--ease);
+  transition-delay: calc(var(--i) * var(--stagger));
 }
 
-.reveal.shown {
-  transform: none;
+.reveal:not(.shown) {
+  opacity: 0;
+  transform: translateY(var(--space-8));
+}
+
+/* Lines inside a drawing follow the drawing itself. */
+.pop {
+  transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease);
+  transition-delay: calc(var(--duration) + var(--i) * var(--stagger) * 2);
+}
+
+.reveal:not(.shown) .pop {
+  opacity: 0;
+  transform: translateX(var(--space-6));
+}
+
+/* The trade icons turn into place, like a valve. */
+.reveal .icon {
+  transition: transform var(--duration-slow) var(--ease);
+  transition-delay: calc(var(--i) * var(--stagger));
+}
+
+.reveal:not(.shown) .icon {
+  transform: rotate(-90deg);
+}
+
+/* The hero arrives once, when the page opens: photo, dashboard, then the ticket. */
+.hero-photo {
+  animation: rise var(--duration-slow) var(--ease) backwards;
+}
+
+.hero-photo + .mock {
+  animation: rise var(--duration-slow) var(--ease) calc(var(--stagger) * 2) backwards;
+}
+
+.hero-art .hero-stub {
+  animation: stamp var(--duration) var(--ease) var(--duration-slow) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.25) rotate(-6deg);
+  }
+}
+
+/* The booking demo grows downwards when the ticket appears, so its button stays in place. */
+.feature-demo {
+  align-items: start;
+}
+
+#demo-label {
+  margin-bottom: var(--space-1);
+}
+
+#demo-result .hero-stub {
+  margin: var(--space-4) 0 0;
+  box-shadow: none;
+  animation: stamp var(--duration) var(--ease);
+}
+
+#demo-result p {
+  margin: var(--space-3) 0 0;
 }
 
 .mock-field b {
@@ -1127,6 +1209,7 @@ main.home {
 
 .mock-field span {
   display: block;
+  min-height: 2.5rem; /* keeps its height while home.js types the text */
   margin-bottom: var(--space-4);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line-strong);
@@ -1140,32 +1223,33 @@ main.home {
   margin-bottom: var(--space-4);
 }
 
-.mock-slots span {
+.mock-slots button {
+  margin: 0;
   padding: var(--space-2);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  font-weight: normal;
+  text-align: left;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
 }
 
-.mock-slots .taken {
+.mock-slots button:hover {
+  border-color: var(--color-action);
+}
+
+.mock-slots button:disabled {
   color: var(--color-muted);
   background-color: var(--color-paper);
-  border-style: dashed;
+  border: 1px dashed var(--color-line-strong);
+  cursor: not-allowed;
 }
 
-.mock-slots .picked {
+.mock-slots [aria-pressed="true"] {
   font-weight: 700;
   color: var(--color-action-dark);
   background-color: var(--color-action-tint);
   border-color: var(--color-action);
-}
-
-.mock-button {
-  display: inline-block;
-  padding: var(--space-2) var(--space-4);
-  font-weight: 700;
-  color: var(--color-surface);
-  background-color: var(--color-action);
-  border-radius: var(--radius-control);
 }
 
 .mock-foot {
@@ -1220,6 +1304,54 @@ main.home {
   color: var(--color-on-dark);
 }
 
+/* A row of small bars under each number: 4 slots, 4 statuses, 0 accounts, 24 hours. */
+.meter {
+  display: flex;
+  gap: 3px;
+  max-width: 12rem;
+  margin: var(--space-3) 0;
+}
+
+.meter i {
+  flex: 1;
+  height: var(--space-2);
+  color: var(--color-link-on-dark);
+  background-color: currentColor;
+  border: 1px solid;
+  border-radius: 2px;
+  transition: opacity var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.meter-status i:nth-child(1) {
+  color: var(--tag-new-bg);
+}
+
+.meter-status i:nth-child(2) {
+  color: var(--tag-contacted-bg);
+}
+
+.meter-status i:nth-child(3) {
+  color: var(--tag-scheduled-bg);
+}
+
+.meter-status i:nth-child(4) {
+  color: var(--tag-completed-bg);
+}
+
+.meter-empty i {
+  background-color: transparent;
+}
+
+/* Before: the bars are dim, and fill up one by one. The "0" bars are full, and empty. */
+.reveal:not(.shown) .meter i {
+  opacity: 0.2;
+}
+
+.reveal:not(.shown) .meter-empty i {
+  opacity: 1;
+  background-color: currentColor;
+}
+
 /* Steps in order, joined by a line. */
 .timeline {
   display: grid;
@@ -1258,7 +1390,14 @@ main.home {
   top: var(--tap);
   bottom: calc(-1 * var(--space-8));
   width: 2px;
-  background-color: var(--color-line);
+  background-color: var(--color-line-strong);
+  transform-origin: left top;
+  transition: transform var(--duration-slow) var(--ease) calc(var(--duration) + var(--i, 0) * var(--duration));
+}
+
+/* The line grows from one step to the next. */
+.timeline .reveal:not(.shown)::after {
+  transform: scale(0);
 }
 
 .timeline h3,
@@ -1657,6 +1796,13 @@ main.not-found {
 
 /* "Print this ticket": only the ticket goes on paper. */
 @media print {
+  /* Parts nobody scrolled to yet are printed too. */
+  .reveal,
+  .reveal .pop {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .notice-bar,
   .site-header,
   .site-footer,

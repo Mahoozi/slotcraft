@@ -89,20 +89,30 @@
           <li><a href="#feature-slots">Time slots and emails</a></li>
         </ul>
 
-        <div id="feature-book" class="feature">
+        <div id="feature-book" class="feature feature-demo">
           <div>
             <h3>Customers book in a minute</h3>
             <p>Your page asks for a name, a way to reach them, the problem and, if they like, a date and a time slot. No account and no password.</p>
             <p>A mistake is pointed out next to the field as soon as they leave it.</p>
             <p><a href="/r/rapid-plumbing">Open the Rapid Plumbing demo page</a></p>
           </div>
-          <div class="mock" aria-hidden="true">
-            <div class="mock-field"><b>Describe the problem</b><span>Kitchen sink drains very slowly.</span></div>
-            <div class="mock-field"><b>Time slot</b></div>
-            <div class="mock-slots">
-              <span>8–10 am</span><span class="taken">10 am–12 pm (booked)</span><span class="picked">1–3 pm</span><span>3–5 pm</span>
+          <!-- A small demo that works: home.js runs it, and nothing is sent to the server. -->
+          <div class="mock">
+            <div class="mock-field" aria-hidden="true"><b>Describe the problem</b><span data-type>Kitchen sink drains very slowly.</span></div>
+            <b id="demo-label">Pick a time slot</b>
+            <div id="demo-slots" class="mock-slots" role="group" aria-labelledby="demo-label">
+              <button type="button" aria-pressed="false">8–10 am</button>
+              <button type="button" disabled>10 am–12 pm (booked)</button>
+              <button type="button" aria-pressed="true">1–3 pm</button>
+              <button type="button" aria-pressed="false">3–5 pm</button>
             </div>
-            <span class="mock-button">Send request</span>
+            <button id="demo-send" type="button">Send request</button>
+            <div role="status">
+              <div id="demo-result" hidden>
+                <div class="hero-stub">Reference number <b>6DD76FA6</b></div>
+                <p>Your ticket for <span id="demo-time">1–3 pm</span>. This is an example, so nothing was sent.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -113,7 +123,7 @@
             <p>Add the calls you take by phone too, with private notes only you can see.</p>
           </div>
           <div class="mock" aria-hidden="true">
-            <div class="mock-field"><b>Search</b><span>water</span></div>
+            <div class="mock-field"><b>Search</b><span data-type>water</span></div>
             <div class="mock-row"><span><b>Alex Sample</b>Water heater bangs</span><span class="tag tag-contacted">Contacted</span></div>
             <div class="mock-row"><span><b>Jordan Test</b>Water stain on the ceiling</span><span class="tag tag-scheduled">Scheduled</span></div>
             <div class="mock-bar mock-foot"><span>Showing 2 of 4 requests</span></div>
@@ -143,10 +153,10 @@
       <div class="band-inner">
         <h2 id="owners-heading" class="section-title">What you get</h2>
         <ul class="facts">
-          <li><strong><span data-count="4">4</span></strong> time slots a day on your page</li>
-          <li><strong><span data-count="4">4</span></strong> statuses, from New to Completed</li>
-          <li><strong>0</strong> accounts needed for your customers</li>
-          <li><strong><span data-count="24">24</span>/7</strong> your page takes requests while you work or sleep</li>
+          <li><strong><span data-count="4">4</span></strong><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>time slots a day on your page</li>
+          <li><strong><span data-count="4">4</span></strong><span class="meter meter-status" aria-hidden="true"><i></i><i></i><i></i><i></i></span>statuses, from New to Completed</li>
+          <li><strong><span data-count="0" data-from="9">0</span></strong><span class="meter meter-empty" aria-hidden="true"><i></i><i></i><i></i><i></i></span>accounts needed for your customers</li>
+          <li><strong><span data-count="24">24</span>/7</strong><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>your page takes requests while you work or sleep</li>
         </ul>
       </div>
     </section>
