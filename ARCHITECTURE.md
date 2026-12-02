@@ -3,7 +3,7 @@
 The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Until Dec 1, 2026, changing anything in this document needed both of us to agree; since then Yousif maintains it (see section 5).
 
 - **Team:** Yousif (`Mahoozi`) and Franko (François Moubarak)
-- **Stack:** HTML, CSS and plain JavaScript in the browser; Node.js and Express on the server, with `express-session` and `bcryptjs`. Data is stored in JSON files, not a database. There is no front-end framework and no build step.
+- **Stack:** HTML, CSS and plain JavaScript in the browser; Node.js and Express on the server, with `express-session`, `bcryptjs` and `nodemailer`. Data is stored in JSON files, not a database. There is no front-end framework and no build step.
 
 ## 1. Folder layout
 
@@ -20,7 +20,10 @@ slotcraft/
 ├─ ARCHITECTURE.md        Y          (section 6, design system: F)
 ├─ lib/                              server logic; only auth-check.js knows about req/res
 │  ├─ store.js            Y          the ONLY code that reads/writes data/*.json
-│  ├─ validate.js         Y          server-side checks for every form
+│  ├─ validate.js         Y          server-side checks for every form; SLOTS
+│  ├─ booking.js          Y          findSlotConflict(), slotsFor(): double booking and free slots
+│  ├─ mailer.js           Y          sendMail(): SMTP, or a file in data/outbox/; never rejects
+│  ├─ notify.js           Y          the four emails (ticket, owner-new, update, cancelled); never rejects
 │  ├─ auth-check.js       F          login guards for API routes and pages
 │  └─ rate-limit.js       Y          attempts per IP on login, register and the customer form (429)
 ├─ routes/                           one Express router per URL area
@@ -51,9 +54,13 @@ slotcraft/
 │  ├─ registration.test.js Y         password and name length limits, slugs for symbol-only names
 │  ├─ edge-cases.test.js  Y          broken data files, wrong types, deleted users, start:prod
 │  ├─ security.test.js    Y          headers, cookie flags, unreadable requests, bcrypt limits
-│  └─ rate-limit.test.js  Y          429 after the limit, separate counters, window reset
+│  ├─ rate-limit.test.js  Y          429 after the limit, separate counters, window reset
+│  ├─ booking.test.js     Y          409 on a taken slot, both-or-neither, the slots API
+│  ├─ email.test.js       Y          the four emails, header injection, mail server down
+│  └─ notify-wiring.test.js Y        the routes send the right emails; mail errors never change the answer
 ├─ AI-USE.md, AI-LOG.md   team notes, edited only by us by hand
 └─ data/                  created at runtime, git-ignored, never committed
+   └─ outbox/                        emails saved as .txt files when SMTP_HOST is not set
 ```
 
 ### What goes where
