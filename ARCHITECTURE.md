@@ -39,8 +39,10 @@ slotcraft/
 │  ├─ login.html          Y
 │  ├─ register.html       Y
 │  ├─ css/style.css       F          the ONLY stylesheet; design tokens at the top
+│  ├─ fonts/              F          inter-latin.woff2 and its licence, OFL.txt
 │  └─ js/
-│     ├─ common.js        Shared (F) helpers every page loads first
+│     ├─ common.js        Shared (F) helpers every page with a form loads first
+│     ├─ home.js          F          the home page's small motion; the page works without it
 │     ├─ register.js      Y
 │     ├─ login.js         Y
 │     ├─ request.js       Y
@@ -217,7 +219,7 @@ Before every commit, `npm start` must work and the page you changed must work in
 
 | | Yousif | Franko |
 |---|---|---|
-| **Only this person edits** | `server.js`, `package.json`, `.env.example`, `.gitignore`, `README.md`, `lib/store.js`, `lib/validate.js`, `routes/public.js`, `pages/request.html`, `pages/404.html`, `public/login.html`, `public/register.html`, `public/js/register.js`, `public/js/login.js`, `public/js/request.js`, `tests/helpers.js`, `tests/public.test.js`, `tests/requests.test.js`; booking: `lib/booking.js`, `tests/booking.test.js`, `tests/notify-wiring.test.js`; mail: `lib/mailer.js`, `lib/notify.js`, `tests/email.test.js` | `public/css/style.css`, `public/index.html`, `lib/auth-check.js`, `routes/auth.js`, `scripts/seed.js`, `tests/auth.test.js`, `DEMO-GUIDE.md` |
+| **Only this person edits** | `server.js`, `package.json`, `.env.example`, `.gitignore`, `README.md`, `lib/store.js`, `lib/validate.js`, `routes/public.js`, `pages/request.html`, `pages/404.html`, `public/login.html`, `public/register.html`, `public/js/register.js`, `public/js/login.js`, `public/js/request.js`, `tests/helpers.js`, `tests/public.test.js`, `tests/requests.test.js`; booking: `lib/booking.js`, `tests/booking.test.js`, `tests/notify-wiring.test.js`; mail: `lib/mailer.js`, `lib/notify.js`, `tests/email.test.js` | `public/css/style.css`, `public/fonts/`, `public/index.html`, `public/js/home.js`, `lib/auth-check.js`, `routes/auth.js`, `scripts/seed.js`, `tests/auth.test.js`, `DEMO-GUIDE.md` |
 | **Shared, this person is primary** | `routes/requests.js` | `public/js/common.js`, `public/js/dashboard.js`, `pages/dashboard.html` |
 | **Leave as is** | `AI-USE.md`, `AI-LOG.md` (team notes, edited by hand only) | same |
 
@@ -227,11 +229,11 @@ If you need a change in a file the other person owns, ask them, or agree on it i
 
 ## 6. Design system (owned by Franko)
 
-### Direction: "service ticket"
+### Direction: navy bands and one yellow ticket
 
-SlotCraft looks like a tradesperson's work order. Each request is a **job ticket**, its reference number is printed like a **ticket stub**, and its status is a **tag**, like the ones hung on a valve. The boldness goes into those two things (the stub and the tags); everything else stays quiet: one system font, lots of space, big tap targets for phones.
+SlotCraft looks like a real product site for tradespeople: full-width navy bands, white cards and one blue for actions. The memorable thing is the **ticket stub** in signal yellow, with the reference number: it is in the home hero, beside the login form, on the customer's confirmation and on the 404 page. Everything around it stays quiet.
 
-Checked against "generic" looks: no cream background, no terracotta or copper, no gradients, no all-caps labels, and not every block is a rounded card. Cards are only for forms and tickets.
+Drawings of the product are plain HTML and CSS with fake data (`aria-hidden`). There are no photos, no customer logos, no reviews and no invented numbers: every claim on the home page is true of the app.
 
 ### Tokens
 
@@ -239,59 +241,67 @@ All of these live in `:root` at the top of `style.css`. No hex colours anywhere 
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `--color-paper` | `#F2F3EF` | page background | |
-| `--color-surface` | `#FFFFFF` | cards, tickets, inputs | |
-| `--color-ink` | `#1B2430` | text, header band | 14.0:1 on paper |
-| `--color-muted` | `#56616D` | hints, secondary text | 5.7:1 on paper |
-| `--color-line` | `#C9CED4` | card and table borders (decorative) | |
-| `--color-line-strong` | `#8A949E` | input borders | 3.1:1 on white |
-| `--color-action` | `#0B5D4B` | primary buttons, links ("valve green") | white on it 7.8:1 |
-| `--color-action-dark` | `#084536` | hover on action | |
-| `--color-signal` | `#F5C518` | reference stub, "New" tag edge ("signal yellow") | ink on it 9.6:1 |
-| `--color-danger` | `#B3261E` | delete button, errors | white on it 6.5:1 |
+| `--color-navy` | `#0E2238` | header, hero, bands, footer | white on it 16.1:1 |
+| `--color-navy-raised` | `#16304D` | notice bar, login panel, closing band | white on it 13.4:1 |
+| `--color-paper` | `#F5F7FA` | page background | |
+| `--color-surface` | `#FFFFFF` | cards, inputs, table | |
+| `--color-ink` | `#142033` | text | 15.2:1 on paper |
+| `--color-muted` | `#566275` | hints, secondary text | 5.8:1 on paper |
+| `--color-line` | `#D6DDE6` | card and table borders (decorative) | |
+| `--color-line-strong` | `#7F8B9B` | input borders | 3.5:1 on white, 3.2:1 on paper |
+| `--color-action` | `#1D5FD6` | buttons and links | white on it 5.7:1, 5.4:1 on paper |
+| `--color-action-dark` | `#164BAA` | hover on action | white on it 8.0:1 |
+| `--color-action-tint` | `#E6EEFB` | pills, the picked slot in a drawing | action-dark on it 6.9:1 |
+| `--color-on-dark` | `#FFFFFF` | text on navy | |
+| `--color-on-dark-muted` | `#B8C4D6` | secondary text on navy | 9.1:1 on navy, 7.6:1 on navy-raised |
+| `--color-link-on-dark` | `#8DB8FF` | links and the eyebrow on navy | 8.0:1 on navy |
+| `--color-signal` | `#F5C518` | the ticket stub, the New tag and tile, the current page in the nav, the skip link | ink on it 10.0:1 |
+| `--color-danger` | `#B3261E` | errors, delete | 6.5:1 on white, 5.6:1 on its tint |
 | `--color-danger-dark` | `#8C1D17` | hover on danger | |
 | `--color-danger-tint` | `#FBE9E7` | error message background | |
+| `--color-success` | `#0B5D4B` | success message text | 6.4:1 on its tint |
 | `--color-success-tint` | `#D5EDE5` | success message background | |
 
 **Status tags** (text on tint, all above 6:1). Each pair is a token, `--tag-<status>-text` and `--tag-<status>-bg`:
 
 | Status | `--tag-…-text` | `--tag-…-bg` |
 |---|---|---|
-| New | `#1B2430` (same as ink) | `#FCE7A2` |
+| New | `#1B2430` | `#FCE7A2` |
 | Contacted | `#1A4E8A` | `#DCE8F6` |
-| Scheduled | `#0B5D4B` (same as action) | `#D5EDE5` |
+| Scheduled | `#0B5D4B` | `#D5EDE5` |
 | Completed | `#3F4954` | `#E4E7EA` |
 
-Colour is never the only signal: every tag also shows the status word.
+Colour is never the only signal: every tag and every total also shows the status word.
 
-**Type.** One family, the system font (no download, no CDN):
-`--font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;`
-Numbers (references, totals, dates) use `font-variant-numeric: tabular-nums` so they line up.
+**Type.** One family, Inter, with the system font as a fallback: `--font: "Inter", system-ui, …`. It is a variable font we host ourselves (`public/fonts/inter-latin.woff2`, 48 KB, SIL Open Font License in `OFL.txt`), so there is no third-party request. `font-display: swap` shows the text at once, and each page preloads the file. Headings use weight 800. Numbers use `font-variant-numeric: tabular-nums` so they line up.
 
 | Token | Size | Use |
 |---|---|---|
-| `--text-sm` | `0.875rem` | hints, tags, footer |
+| `--text-eyebrow`, `--text-sm` | `0.875rem` | the line above the hero headline; hints, tags, footer |
 | `--text-md` | `1rem` | body (line-height 1.5) |
-| `--text-lg` | `1.25rem` | h2 |
-| `--text-xl` | `1.75rem` | h1 (weight 700, line-height 1.2) |
-| `--text-ref` | `2rem` | the reference number on the stub |
-| `--text-hero` | `2.5rem` | the home page headline, from 48rem wide |
+| `--text-lg` | `1.25rem` | h2 in cards, intro text |
+| `--text-xl` | `1.75rem` | section titles on the home page |
+| `--text-2xl` | `2.25rem` | h1, total numbers |
+| `--text-ref` | `2rem` | the default size of `.ref-stub` |
+| `--text-hero` | `clamp(2.25rem, 5vw + 1rem, 3.5rem)` | the home headline; grows with the screen |
 
-Body text lines stay under about 70 characters (`max-width: 40rem` on text blocks).
+Body text lines stay under about 80 characters (`max-width: 40rem` on `p` and `li`).
 
-**Space** (multiples of 4 px): `--space-1: 0.25rem`, `--space-2: 0.5rem`, `--space-3: 0.75rem`, `--space-4: 1rem`, `--space-6: 1.5rem`, `--space-8: 2rem`, `--space-12: 3rem`.
+**Space** (multiples of 4 px): `--space-1` `0.25rem`, `-2` `0.5rem`, `-3` `0.75rem`, `-4` `1rem`, `-6` `1.5rem`, `-8` `2rem`, `-12` `3rem`, `-16` `4rem`, `-24` `6rem`.
 
-**Shape:** `--radius-control: 6px` (buttons, inputs, tags), `--radius-card: 10px` (cards, tickets). One shadow only, for tickets: `--shadow-ticket: 0 1px 0 var(--color-line)`.
+**Shape and depth:** `--radius-control` `6px` (buttons, inputs), `--radius-card` `12px`, `--radius-pill` `999px` (tags, pills). `--shadow-card` for cards, `--shadow-raised` for what floats over a band, `--shadow-ticket` under `.ref-stub`.
 
-**Tap size:** `--tap: 2.75rem` (44 px), the minimum height of buttons, inputs and header links.
+**Motion:** `--duration-fast` `150ms`, `--duration` `300ms`, `--ease`.
+
+**Tap size:** `--tap: 2.75rem` (44 px), the minimum height of buttons, inputs and header and footer links. Only the row buttons in the dashboard table are smaller (36 px), from 64rem.
 
 ### Order of `style.css`
-1. tokens
+1. font and tokens
 2. base (body, headings, links, focus)
-3. layout (header, main, footer, grids)
-4. components: button, card, field, message, tag, ticket stub, table, totals, empty state, busy state
+3. layout (notice bar, header, main, footer)
+4. components: card, field, button, message, tag, ticket stub, table, totals, empty state
 5. page-specific rules
-6. `@media` blocks (wider screens, reduced motion)
+6. `@media` blocks (wider screens, phone cards, reduced motion, print)
 
 ### Components
 
@@ -299,48 +309,54 @@ Check this list before adding a new class.
 
 | Class | What it is |
 |---|---|
-| `.site-header`, `.header-inner`, `.brand` | ink band at the top, white text |
-| `.site-footer` | small muted line at the bottom |
-| `.skip-link` | "Skip to main content", off screen until a keyboard user tabs to it (signal yellow) |
-| `main`, `main.narrow`, `main.wide` | page widths: 48rem, 32rem (forms and the request page), 72rem (home and dashboard) |
-| `.header-wide` | header content as wide as `main.wide` |
-| `.lead`, `.muted` | larger intro text; quieter secondary text |
-| `.hero`, `.sample-ticket`, `.sample-ticket-top`, `.steps`, `.home-grid` | home page: headline beside an example ticket, the numbered "How it works" steps, the two sections |
-| `.dashboard`, `.dashboard-tools`, `.dashboard-list` | dashboard layout: tools and list, side by side from 64rem |
-| `.form-grid`, `.full-width` | editor fields, two per row from 48rem; `.full-width` spans the row |
-| `.card` | white box with a line border, for forms and home sections |
+| `.notice-bar` | the thin "Demo project" line above the header; it scrolls away |
+| `.site-header`, `.header-inner`, `.brand` | navy header that sticks to the top |
+| `.nav-cta`, `.signed-in` | the bright "Create an account" link; "Signed in as …" (cut with dots when long) |
+| `.site-footer`, `.footer-inner` | navy footer, three columns from 48rem |
+| `.skip-link` | "Skip to main content", off screen until a keyboard user tabs to it |
+| `main`, `main.wide` | page widths: 48rem, 72rem (dashboard) |
+| `main.home`, `main.auth`, `main.request-page`, `main.not-found` | full-width pages that place their own content |
+| `.band`, `.band-inner`, `.band-navy`, `.band-raised`, `.band-surface` | full-width section, its 72rem content, and its colours |
+| `.eyebrow`, `.lead`, `.section-title`, `.muted` | text styles |
+| `.hero`, `.hero-art`, `.hero-stub` | home hero, its drawing, and the yellow ticket (also on login, register and 404) |
+| `.mock`, `.mock-…` | product drawings in HTML and CSS |
+| `.icon` | inline SVG line icon, in the colour of the text |
+| `.trade-strip`, `.pills`, `.feature`, `.feature-flip`, `.facts`, `.timeline`, `.trade-cards`, `.cta` | the home page sections, top to bottom |
+| `.reveal`, `.shown` | added by `home.js`: a drawing slides up when it comes into view |
+| `.auth-form`, `.auth-panel` | login and register: the form, and the panel beside it from 64rem |
+| `.page-band`, `.ticket` | request page: the navy band, and the confirmation card |
+| `.card` | white box with a border and a soft shadow |
 | `.field`, `label`, `.hint`, `.field-error`, `.counter` | one form field: label, input, hint, error text, character counter |
-| `.button` | primary action, valve green, at least 44 px tall |
-| `.button-secondary` | outlined, for less important actions |
-| `.button-danger` | red, for delete |
-| `.button-small` | compact button inside table rows (still 44 px tap area on phones) |
-| `.button-link` | a button that looks like a link (Log out) |
+| `.form-grid`, `.full-width` | fields two per row from 48rem; `.full-width` spans the row |
+| `.button`, `.button-row` | primary action, blue, at least 44 px tall; a row of buttons |
+| `.button-secondary`, `.button-on-dark` | outlined, on white and on navy |
+| `.button-danger`, `.button-small`, `.button-link` | delete (quiet inside a table row until hover); row buttons; a button that looks like a link (Log out) |
 | `.message.error`, `.message.success` | the message box above a form |
 | `.tag`, `.tag-new`, `.tag-contacted`, `.tag-scheduled`, `.tag-completed` | status tag |
-| `.ref-stub` | the reference number shown like a torn ticket stub (dashed top edge, signal-yellow left edge, big tabular digits) |
-| `.table-wrap`, `table` | dashboard table; scrolls inside its own box on phones |
-| `.totals`, `.total-number` | the counts per status above the table |
-| `.empty` | the "nothing here yet" box, with one action |
-| `[aria-busy="true"]` | button or list while waiting for the server |
+| `.ref-stub` | the customer's reference number (dashed top, signal-yellow left edge, big digits) |
+| `.dashboard-head`, `.dashboard`, `.dashboard-tools`, `.dashboard-list` | dashboard: title and copy button, then the toolbar and the list |
+| `.table-wrap`, `table` | requests table: cards on phones, a table with a sticky head from 48rem |
+| `.totals`, `.total-number`, `.total-new` … `.total-completed` | one tile per status, with the status colour on its edge |
+| `.empty` | the "nothing here yet" box |
+| `[aria-busy="true"]` | button while waiting for the server |
 
 ### Hidden elements
-We hide things with the HTML `hidden` attribute, so CSS must **never** set `display` on `.message`, `#editor` or any element we toggle with `hidden`.
+We hide things with the HTML `hidden` attribute, so CSS must **never** set `display` on `.card`, `.message`, `.empty`, `#editor` or any element we toggle with `hidden`.
 
 ### Accessibility
-- A skip link (`.skip-link`, "Skip to main content") is the first thing on every page and jumps to `<main id="main">`.
-- Focus: `outline: 3px solid var(--color-ink); outline-offset: 2px;` on every link, button and input with `:focus-visible` (white outline inside the dark header).
-- Focus follows the action: after sending, saving or deleting, it moves to the message box or the thank-you heading (they have `tabindex="-1"`), and *Cancel* in the editor returns it to the button that opened it (or *Add a request*).
-- Tap targets of at least 44 px.
+- A skip link is the first thing on every page and jumps to `<main id="main">`.
+- Focus: a 3 px ink outline with `:focus-visible` on everything, white on navy. `scroll-padding-top` keeps the focused element out from under the sticky header.
+- Focus follows the action: after sending, saving or deleting, it moves to the message box or the thank-you heading, and *Cancel* in the editor returns it to the button that opened it.
 - Every input has a `<label for>`.
-- Colour is never the only signal (tags show the word).
-- Long names wrap (`overflow-wrap`) instead of widening the page, checked with a 60-character name at 360 px.
-- Motion: only two, the reference stub fading in after a customer sends a request and the busy spinner on a waiting button. Both are turned off under `prefers-reduced-motion: reduce`.
+- Phone cards are still a table for screen readers: the rows and cells have `role` attributes, because `display: block` can make a browser drop the table meaning.
+- Long names wrap instead of widening the page, checked with 60-character names from 320 to 1280 px.
+- Motion: the busy spinner, the reference stub fading in, the home drawings and numbers, and the button hover. All of it is off under `prefers-reduced-motion: reduce`. With JavaScript off, the home page is complete.
 
 ### Responsive
-- Mobile-first: phone rules first, wider layouts in `@media (min-width: 48rem)` (home side by side, two editor fields per row, totals in one row).
-- `@media (min-width: 64rem)`: the dashboard becomes a 12-column grid, tools in 4 columns and the list in 8.
-- Nothing may overflow at 360 px wide.
-- The dashboard table scrolls inside `.table-wrap`.
+- Mobile first: phone rules first, then `@media (min-width: 48rem)` (two fields per row, totals in one row, a real table) and `@media (min-width: 64rem)` (hero, features and login side by side, the dashboard toolbar in one row).
+- Below 48rem each dashboard row is a card, and the column names come from `data-label`.
+- Nothing may widen the page at 360 px.
+- `@media print` prints only the customer's ticket.
 
 ### Canonical header and footer
 
@@ -348,13 +364,14 @@ Every page copies this exactly. Only the `<nav>` links change per page. The skip
 
 ```html
 <a class="skip-link" href="#main">Skip to main content</a>
+<p class="notice-bar">Demo project: all businesses and requests are fake.</p>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/">SlotCraft</a>
+    <a class="brand" translate="no" href="/">SlotCraft</a>
     <nav aria-label="Main">
       <ul>
         <li><a href="/login.html">Log in</a></li>
-        <li><a href="/register.html">Create an account</a></li>
+        <li><a class="nav-cta" href="/register.html">Create an account</a></li>
       </ul>
     </nav>
   </div>
@@ -363,8 +380,28 @@ Every page copies this exactly. Only the `<nav>` links change per page. The skip
 
 ```html
 <footer class="site-footer">
-  <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+  <div class="footer-inner">
+    <div>
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/r/rapid-plumbing">Demo page: Rapid Plumbing</a></li>
+        <li><a href="/r/nord-heating">Demo page: Nord Heating</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Account</h2>
+      <ul>
+        <li><a href="/login.html">Log in</a></li>
+        <li><a href="/register.html">Create an account</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Project</h2>
+      <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+    </div>
+  </div>
 </footer>
 ```
 
-On the dashboard, the brand links to `/dashboard`, `.header-inner` also gets `header-wide`, and the nav (`aria-label="Account"`) holds only the Log out button. The customer page (`/r/:slug`) has no nav, because customers don't log in.
+The page you are on has `aria-current="page"` on its link. On the dashboard, the brand links to `/dashboard` and the nav (`aria-label="Account"`) holds "Signed in as …" and the Log out button. The customer page (`/r/:slug`) has no nav, because customers don't log in.
