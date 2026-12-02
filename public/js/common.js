@@ -6,7 +6,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\d{3}-\d{3}-\d{4}$/; // e.g. 514-848-2424
 
 // Ids of the customer fields (request page and dashboard editor).
-const customerFieldIds = ["name", "email", "phone", "trade", "preferred-date", "problem"];
+const customerFieldIds = ["name", "email", "phone", "trade", "preferred-date", "preferred-slot", "problem"];
 
 // Time slots: a value copied on purpose (lib/validate.js and the two <select> lists).
 const SLOTS = ["08:00-10:00", "10:00-12:00", "13:00-15:00", "15:00-17:00"];
@@ -131,9 +131,21 @@ function checkCustomerField(fieldId, value, allowPastDate) {
         return "Problem description must be at most 500 characters.";
       }
       return "";
+    // Date and slot go together: the message goes on the one that is missing.
     case "preferred-date":
       if (value !== "" && !allowPastDate && value < todayString()) {
         return "The preferred date cannot be in the past.";
+      }
+      if (value === "" && valueOf("preferred-slot") !== "") {
+        return "Choose both a date and a time slot, or neither.";
+      }
+      return "";
+    case "preferred-slot":
+      if (value !== "" && !SLOTS.includes(value)) {
+        return "Choose a time slot from the list.";
+      }
+      if (value === "" && valueOf("preferred-date") !== "") {
+        return "Choose both a date and a time slot, or neither.";
       }
       return "";
     default:
@@ -157,16 +169,38 @@ function showFieldError(fieldId, message) {
   markInvalid(fieldId, message !== "");
 }
 
+function isMarkedInvalid(fieldId) {
+  return document.getElementById(fieldId).getAttribute("aria-invalid") === "true";
+}
+
+// The date's partner is the slot and the other way round; other fields have none.
+function partnerOf(fieldId) {
+  if (fieldId === "preferred-date") return "preferred-slot";
+  if (fieldId === "preferred-slot") return "preferred-date";
+  return null;
+}
+
+// Fixing the date can fix the slot's error (and the other way round), so re-check the partner too.
+function recheckPartner(fieldId, allowPastDate) {
+  const partner = partnerOf(fieldId);
+  if (partner !== null && isMarkedInvalid(partner)) {
+    showFieldError(partner, checkCustomerField(partner, valueOf(partner), allowPastDate));
+  }
+}
+
 // When the user leaves a field (onblur).
 function liveCheck(fieldId, allowPastDate) {
   showFieldError(fieldId, checkCustomerField(fieldId, valueOf(fieldId), allowPastDate));
+  recheckPartner(fieldId, allowPastDate);
 }
 
 // While typing (oninput): only re-check a field already marked wrong,
 // so nobody sees "invalid email" after one letter, but the error clears once fixed.
 function liveCheckIfInvalid(fieldId, allowPastDate) {
-  if (document.getElementById(fieldId).getAttribute("aria-invalid") === "true") {
+  if (isMarkedInvalid(fieldId)) {
     liveCheck(fieldId, allowPastDate);
+  } else {
+    recheckPartner(fieldId, allowPastDate);
   }
 }
 
@@ -191,6 +225,7 @@ function readCustomerFields() {
     phone: valueOf("phone"),
     trade: valueOf("trade"),
     preferredDate: valueOf("preferred-date"),
+    preferredSlot: valueOf("preferred-slot"),
     problem: valueOf("problem"),
   };
 }

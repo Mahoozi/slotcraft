@@ -59,11 +59,27 @@
           <p id="trade-error" class="field-error"></p>
         </div>
 
-        <div class="field">
-          <label for="preferred-date">Preferred date <span class="hint">(optional)</span></label>
-          <input id="preferred-date" type="date" aria-describedby="preferred-date-error"
-                 onblur="liveCheck('preferred-date', false)" oninput="liveCheckIfInvalid('preferred-date', false)">
-          <p id="preferred-date-error" class="field-error"></p>
+        <!-- Date and time slot side by side on wider screens. Pick both or neither. -->
+        <div class="form-grid">
+          <div class="field">
+            <label for="preferred-date">Preferred date <span class="hint">(optional)</span></label>
+            <input id="preferred-date" type="date" aria-describedby="preferred-date-error"
+                   onblur="liveCheck('preferred-date', false)" oninput="liveCheckIfInvalid('preferred-date', false)">
+            <p id="preferred-date-error" class="field-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="preferred-slot">Time slot <span class="hint">(needed with a date)</span></label>
+            <select id="preferred-slot" aria-describedby="preferred-slot-error"
+                    onblur="liveCheck('preferred-slot', false)" onchange="liveCheckIfInvalid('preferred-slot', false)">
+              <option value="">Any time</option>
+              <option value="08:00-10:00">8–10 am</option>
+              <option value="10:00-12:00">10 am–12 pm</option>
+              <option value="13:00-15:00">1–3 pm</option>
+              <option value="15:00-17:00">3–5 pm</option>
+            </select>
+            <p id="preferred-slot-error" class="field-error"></p>
+          </div>
         </div>
 
         <div class="field">

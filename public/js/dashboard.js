@@ -203,6 +203,7 @@ function fillEditor(request) {
   document.getElementById("phone").value = request.phone;
   document.getElementById("trade").value = request.trade;
   document.getElementById("preferred-date").value = request.preferredDate;
+  document.getElementById("preferred-slot").value = request.preferredSlot || ""; // old requests have none
   document.getElementById("status").value = request.status;
   document.getElementById("problem").value = request.problem;
   document.getElementById("notes").value = request.notes;
@@ -222,7 +223,7 @@ function startNew() {
   editingId = null;
   document.getElementById("editor-heading").textContent = "Add a request";
   fillEditor({
-    customerName: "", email: "", phone: "", trade: "", preferredDate: "",
+    customerName: "", email: "", phone: "", trade: "", preferredDate: "", preferredSlot: "",
     status: "New", problem: "", notes: "",
   });
 }
