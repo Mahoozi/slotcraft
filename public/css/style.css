@@ -576,12 +576,12 @@ button[aria-busy="true"]::after {
 /* Status tag, like a tag hung on a valve: the word plus a punched hole. */
 .tag {
   display: inline-block;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.75;
   white-space: nowrap;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
 }
 
 .tag::before {
@@ -599,7 +599,10 @@ button[aria-busy="true"]::after {
 .tag-new {
   color: var(--tag-new-text);
   background-color: var(--tag-new-bg);
-  box-shadow: inset 3px 0 0 var(--color-signal);
+}
+
+.tag-new::before {
+  background-color: var(--color-signal);
 }
 
 .tag-contacted {
@@ -668,6 +671,23 @@ th {
   background-color: var(--color-paper);
 }
 
+tbody tr:hover {
+  background-color: var(--color-paper);
+}
+
+/* Delete in a row is quiet until you point at it, so Edit stands out. */
+td .button-danger {
+  color: var(--color-danger);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
+}
+
+td .button-danger:hover {
+  color: var(--color-surface);
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
 /* Totals: one tile per status. The edge has the tag's colour, the word says which one it is. */
 .totals {
   list-style: none;
@@ -719,8 +739,21 @@ th {
   padding: var(--space-6) var(--space-4);
   margin: var(--space-4) 0 0;
   color: var(--color-muted);
+  text-align: center;
+  max-width: none;
   border: 1px dashed var(--color-line-strong);
   border-radius: var(--radius-card);
+}
+
+/* An empty tray. The picture is a mask, so its colour still comes from a token. */
+.empty::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-3);
+  background-color: var(--color-line-strong);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M3 13l3-8h12l3 8v6H3zM3 13h5l1.500 3h5L16 13h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* ---------- 5. Page-specific ---------- */
@@ -1317,6 +1350,12 @@ main.request-page {
   font-weight: 700;
 }
 
+/* Dashboard editor: a blue top edge says "you are editing". */
+#editor {
+  border-top: 5px solid var(--color-action);
+  box-shadow: var(--shadow-raised);
+}
+
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
   .footer-inner {
@@ -1380,7 +1419,7 @@ main.request-page {
   }
 }
 
-/* Laptops: 12-column grid, tools in 4 columns and the list in 8. */
+/* Laptops and wider. */
 @media (min-width: 64rem) {
   main.auth {
     grid-template-columns: 2fr 3fr;
@@ -1435,23 +1474,40 @@ main.request-page {
     order: -1;
   }
 
-  .dashboard {
-    grid-template-columns: repeat(12, 1fr);
-    align-items: start;
-  }
-
+  /* Toolbar: search, the two filters and the add button in one row. */
   .dashboard-tools {
-    grid-column: span 4;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 0 var(--space-4);
+    align-items: end;
   }
 
-  .dashboard-list {
-    grid-column: span 8;
+  .dashboard-tools h2 {
+    grid-column: 1 / -1;
   }
 
-  /* Tighter cells so the whole table, Delete button included, fits the list column. */
-  .dashboard-list th,
-  .dashboard-list td {
+  .dashboard-tools .field,
+  .dashboard-tools button {
+    margin: 0;
+  }
+}
+
+/* With room for a real table, its head stays visible while a long list scrolls. */
+@media (min-width: 48rem) {
+  .table-wrap {
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  /* Tighter cells, so the whole table fits on a tablet, Delete button included. */
+  .table-wrap th,
+  .table-wrap td {
     padding: var(--space-3) var(--space-2);
+  }
+
+  .table-wrap th {
+    position: sticky;
+    top: 0;
   }
 }
 
