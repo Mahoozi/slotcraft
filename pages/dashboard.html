@@ -33,7 +33,7 @@
 
         <div class="field">
           <label for="search">Search <span class="hint">(name, phone, email, problem, ref)</span></label>
-          <input id="search" type="search" maxlength="100" oninput="showRequests()">
+          <input id="search" type="search" autocomplete="off" maxlength="100" oninput="showRequests()">
         </div>
 
         <div class="field">
@@ -102,21 +102,21 @@
         <div class="form-grid">
           <div class="field">
             <label for="name">Customer name</label>
-            <input id="name" type="text" maxlength="60" aria-describedby="name-error"
+            <input id="name" type="text" autocomplete="off" maxlength="60" aria-describedby="name-error"
                    onblur="liveCheck('name', true)" oninput="liveCheckIfInvalid('name', true)">
             <p id="name-error" class="field-error"></p>
           </div>
 
           <div class="field">
             <label for="email">Email</label>
-            <input id="email" type="email" maxlength="100" aria-describedby="email-error"
+            <input id="email" type="email" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="100" aria-describedby="email-error"
                    onblur="liveCheck('email', true)" oninput="liveCheckIfInvalid('email', true)">
             <p id="email-error" class="field-error"></p>
           </div>
 
           <div class="field">
             <label for="phone">Phone <span class="hint">(like 514-848-2424)</span></label>
-            <input id="phone" type="tel" maxlength="12" aria-describedby="phone-error"
+            <input id="phone" type="tel" autocomplete="off" maxlength="12" aria-describedby="phone-error"
                    onblur="liveCheck('phone', true)" oninput="liveCheckIfInvalid('phone', true)">
             <p id="phone-error" class="field-error"></p>
           </div>

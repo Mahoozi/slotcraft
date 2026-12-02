@@ -35,7 +35,7 @@
 
         <div class="field">
           <label for="email">Email *</label>
-          <input id="email" type="email" autocomplete="email" maxlength="100" required
+          <input id="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="100" required
                  aria-describedby="email-error" onblur="liveCheck('email', false)" oninput="liveCheckIfInvalid('email', false)">
           <p id="email-error" class="field-error"></p>
         </div>
