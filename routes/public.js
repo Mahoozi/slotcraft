@@ -5,6 +5,7 @@ const express = require("express");
 const crypto = require("crypto");
 const store = require("../lib/store");
 const { checkServiceRequest } = require("../lib/validate");
+const { limitAttempts } = require("../lib/rate-limit");
 
 const router = express.Router();
 
@@ -28,8 +29,8 @@ router.get("/:slug", function (req, res) {
   res.json({ businessName: owner.businessName });
 });
 
-// A customer sends a service request.
-router.post("/:slug/requests", function (req, res) {
+// A customer sends a service request (limited, so nobody can flood an owner's dashboard).
+router.post("/:slug/requests", limitAttempts, function (req, res) {
   const owner = findBusiness(req.params.slug);
   if (owner === null) {
     return res.status(404).json({ errors: ["This business page does not exist."] });
