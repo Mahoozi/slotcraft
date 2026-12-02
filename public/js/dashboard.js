@@ -8,6 +8,7 @@ const STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
 let allRequests = []; // every request of this owner, newest first
 let ownerSlug = ""; // the owner's public page slug, used to ask which slots are free
 let editingId = null; // null = adding a new request; otherwise the id being edited
+let copyMessageTimer = null; // clears "Link copied." after a few seconds
 let editorOpener = null; // the button that opened the editor; focus goes back to it on Cancel
 
 // If the session expired, go back to the login page.
@@ -36,6 +37,25 @@ async function loadOwner() {
   const link = document.getElementById("public-link");
   link.href = "/r/" + result.data.slug;
   link.textContent = window.location.origin + "/r/" + result.data.slug;
+  document.getElementById("copy-link").disabled = false; // there is a link to copy now
+}
+
+// Copies the public link. Some browsers refuse, so then we select it for the owner to copy.
+async function copyPublicLink() {
+  const link = document.getElementById("public-link");
+  const status = document.getElementById("copy-status"); // role="status": screen readers say it
+  status.textContent = ""; // so a second copy is announced again
+  clearTimeout(copyMessageTimer);
+  try {
+    await navigator.clipboard.writeText(link.href);
+    status.textContent = "Link copied.";
+    copyMessageTimer = setTimeout(function () {
+      status.textContent = "";
+    }, 4000);
+  } catch (error) {
+    window.getSelection().selectAllChildren(link);
+    status.textContent = "The link is selected. Copy it with Ctrl+C or Cmd+C.";
+  }
 }
 
 async function loadRequests() {
@@ -117,11 +137,14 @@ function updateTotals() {
 }
 
 // Adds a <td> with this text to the row and returns it.
+// label is the column name: on phones the CSS shows it next to the value.
 // textContent (never innerHTML): a customer could type <script> as their name,
 // and it must show up as plain text, never run.
-function addCell(row, text) {
+function addCell(row, text, label) {
   const cell = document.createElement("td");
   cell.textContent = text;
+  cell.setAttribute("data-label", label);
+  cell.setAttribute("role", "cell"); // stays a table for screen readers when shown as cards
   row.appendChild(cell);
   return cell;
 }
@@ -129,25 +152,26 @@ function addCell(row, text) {
 // Builds one table row (<tr>) for a request.
 function buildRow(request) {
   const row = document.createElement("tr");
+  row.setAttribute("role", "row");
 
-  addCell(row, request.reference);
+  addCell(row, request.reference, "Ref");
 
-  const customerCell = addCell(row, request.customerName);
+  const customerCell = addCell(row, request.customerName, "Customer");
   const phone = document.createElement("small");
   phone.className = "muted";
   phone.textContent = request.phone;
   customerCell.appendChild(document.createElement("br"));
   customerCell.appendChild(phone);
 
-  addCell(row, request.trade);
+  addCell(row, request.trade, "Trade");
 
-  const statusCell = addCell(row, "");
+  const statusCell = addCell(row, "", "Status");
   const badge = document.createElement("span");
   badge.className = "tag tag-" + request.status.toLowerCase(); // e.g. "tag tag-new"
   badge.textContent = request.status;
   statusCell.appendChild(badge);
 
-  const dateCell = addCell(row, "None");
+  const dateCell = addCell(row, "None", "Date and time");
   if (request.preferredDate !== "") {
     // <time> keeps the exact date for machines; people read e.g. "Dec 4, 2026".
     const time = document.createElement("time");
@@ -165,7 +189,7 @@ function buildRow(request) {
     }
   }
 
-  const actionsCell = addCell(row, "");
+  const actionsCell = addCell(row, "", "Actions");
   actionsCell.appendChild(
     makeButton("Edit", "button-small button-secondary", "Edit request " + request.reference, function () {
       startEdit(request.id);

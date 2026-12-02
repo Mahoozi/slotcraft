@@ -4,23 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in | SlotCraft</title>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <p class="notice-bar">Demo project: all businesses and requests are fake.</p>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">SlotCraft</a>
+      <a class="brand" translate="no" href="/">SlotCraft</a>
       <nav aria-label="Main">
         <ul>
           <li><a href="/login.html" aria-current="page">Log in</a></li>
-          <li><a href="/register.html">Create an account</a></li>
+          <li><a class="nav-cta" href="/register.html">Create an account</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="narrow">
+  <main id="main" class="auth">
+    <div class="auth-form">
     <h1>Log in</h1>
 
     <section class="card">
@@ -42,10 +45,41 @@
     </section>
 
     <p>No account yet? <a href="/register.html">Create one</a>.</p>
+    </div>
+
+    <!-- Wide screens only: a reminder of what the account is for -->
+    <aside class="auth-panel" aria-label="What SlotCraft does">
+      <ul>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Your own page, where customers pick a time</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Every request on one dashboard</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Emails for you and your customers</li>
+      </ul>
+      <div class="hero-stub" aria-hidden="true">Reference number <b>6DD76FA6</b></div>
+    </aside>
   </main>
 
   <footer class="site-footer">
-    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+    <div class="footer-inner">
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/r/rapid-plumbing">Demo page: Rapid Plumbing</a></li>
+          <li><a href="/r/nord-heating">Demo page: Nord Heating</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Account</h2>
+        <ul>
+          <li><a href="/login.html">Log in</a></li>
+          <li><a href="/register.html">Create an account</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+      </div>
+    </div>
   </footer>
 
   <script src="/js/common.js"></script>

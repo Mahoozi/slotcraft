@@ -4,78 +4,224 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SlotCraft: an online receptionist for trades</title>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <p class="notice-bar">Demo project: all businesses and requests are fake.</p>
   <header class="site-header">
-    <div class="header-inner header-wide">
-      <a class="brand" href="/">SlotCraft</a>
+    <div class="header-inner">
+      <a class="brand" translate="no" href="/">SlotCraft</a>
       <nav aria-label="Main">
         <ul>
           <li><a href="/login.html">Log in</a></li>
-          <li><a href="/register.html">Create an account</a></li>
+          <li><a class="nav-cta" href="/register.html">Create an account</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="wide">
-    <div class="hero">
-      <div>
-        <h1>Never miss a service call again</h1>
-        <p class="lead">
-          SlotCraft is an online receptionist for small plumbing and HVAC businesses.
-          Customers describe their problem on your public page, at any hour.
-          You see every request on one dashboard and move it from <em>New</em> to <em>Completed</em>.
-        </p>
-        <p>
-          <a class="button" href="/register.html">Create an account</a>
-          <a class="button button-secondary" href="/r/rapid-plumbing">Try a demo page</a>
+  <main id="main" class="home">
+    <!-- Hero: the promise on the left, what the owner sees on the right -->
+    <section class="band band-navy hero-band">
+      <div class="band-inner hero">
+        <div>
+          <p class="eyebrow">Online receptionist for plumbing and HVAC</p>
+          <!-- home.js changes the big word; screen readers always get the aria-label. -->
+          <h1 aria-label="Never miss a service call again">Never miss a <span id="hero-word">service call</span> again</h1>
+          <p class="lead">
+            Customers describe the problem and pick a time on your own page, at any hour.
+            Every request lands on one dashboard, ready for you to call back.
+          </p>
+          <p class="button-row">
+            <a class="button" href="/register.html">Create an account</a>
+            <a class="button button-on-dark" href="/r/rapid-plumbing">Try a demo page</a>
+          </p>
+          <p id="hero-trusted" class="trusted">Trusted by 200+ SOEN 287 students</p>
+        </div>
+
+        <!-- A drawing of the dashboard (fake data). Screen readers get the caption instead. -->
+        <figure class="hero-art">
+          <img class="photo hero-photo" src="/images/wrenches.webp" width="1024" height="683" alt="Two pipe wrenches gripping a metal pipe">
+          <div class="mock" aria-hidden="true">
+            <div class="mock-bar"><strong>Rapid Plumbing</strong><span>4 requests</span></div>
+            <div id="hero-tiles" class="mock-tiles">
+              <span><b>1</b>New</span>
+              <span><b>1</b>Contacted</span>
+              <span><b>1</b>Scheduled</span>
+              <span><b>1</b>Completed</span>
+            </div>
+            <div class="mock-row"><span><b>Sam Example</b>Kitchen sink drains slowly</span><span id="hero-tag" class="tag tag-new">New</span></div>
+            <div class="mock-row"><span><b>Alex Sample</b>Water heater bangs</span><span class="tag tag-contacted">Contacted</span></div>
+            <div class="mock-row"><span><b>Jordan Test</b>Stain on the ceiling</span><span class="tag tag-scheduled">Scheduled</span></div>
+          </div>
+          <div class="hero-stub" aria-hidden="true">
+            Reference number
+            <b>6DD76FA6</b>
+          </div>
+          <figcaption>An example dashboard, and the ticket number the customer keeps. The data is fake.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- What customers can ask for -->
+    <section class="trade-strip" aria-labelledby="strip-heading">
+      <div class="band-inner">
+        <h2 id="strip-heading">What customers can ask for</h2>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h8a5 5 0 0 1 5 5v8M3 14h6a1 1 0 0 1 1 1v6M3 6v10M8 21h10"/></svg>Pipes</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 9v6M12 7v10M16 9v6"/></svg>Drains</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="16" rx="3"/><path d="M9 19v2M15 19v2M12 8c2 2 3 3 3 4.500a3 3 0 0 1-6 0C9 11 10 10 12 8z"/></svg>Water heaters</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 4 6 6.500 6 10a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 1.500 1 2.500 2 2.500 1-2 1-5 2-8z"/></svg>Heating</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/></svg>Cooling</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2 2 0 1 1-2 2"/></svg>Ventilation</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Three features; the pills jump to them -->
+    <section class="band" aria-labelledby="features-heading">
+      <div class="band-inner">
+        <h2 id="features-heading" class="section-title">From the first message to the finished job</h2>
+        <ul class="pills">
+          <li><a href="#feature-book">Booking</a></li>
+          <li><a href="#feature-board">Dashboard</a></li>
+          <li><a href="#feature-slots">Time slots and emails</a></li>
+        </ul>
+
+        <div id="feature-book" class="feature feature-demo">
+          <div>
+            <h3>Customers book in a minute</h3>
+            <p>Your page asks for a name, a way to reach them, the problem and, if they like, a date and a time slot. No account and no password.</p>
+            <p>A mistake is pointed out next to the field as soon as they leave it.</p>
+            <p><a href="/r/rapid-plumbing">Open the Rapid Plumbing demo page</a></p>
+          </div>
+          <!-- A small demo that works: home.js runs it, and nothing is sent to the server. -->
+          <div class="mock">
+            <div class="mock-field" aria-hidden="true"><b>Describe the problem</b><span data-type>Kitchen sink drains very slowly.</span></div>
+            <b id="demo-label">Pick a time slot</b>
+            <div id="demo-slots" class="mock-slots" role="group" aria-labelledby="demo-label">
+              <button type="button" aria-pressed="false">8–10 am</button>
+              <button type="button" disabled>10 am–12 pm (booked)</button>
+              <button type="button" aria-pressed="true">1–3 pm</button>
+              <button type="button" aria-pressed="false">3–5 pm</button>
+            </div>
+            <button id="demo-send" type="button">Send request</button>
+            <div role="status">
+              <div id="demo-result" hidden>
+                <div class="hero-stub">Reference number <b>6DD76FA6</b></div>
+                <p>Your ticket for <span id="demo-time">1–3 pm</span>. This is an example, so nothing was sent.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="feature-board" class="feature feature-flip">
+          <div>
+            <h3>Every request on one board</h3>
+            <p>Search by name, phone, problem or reference, and filter by status or trade. The list changes as you type.</p>
+            <p>Add the calls you take by phone too, with private notes only you can see.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-field"><b>Search</b><span data-type>water</span></div>
+            <div class="mock-row"><span><b>Alex Sample</b>Water heater bangs</span><span class="tag tag-contacted">Contacted</span></div>
+            <div class="mock-row"><span><b>Jordan Test</b>Water stain on the ceiling</span><span class="tag tag-scheduled">Scheduled</span></div>
+            <div class="mock-bar mock-foot"><span>Showing 2 of 4 requests</span></div>
+          </div>
+        </div>
+
+        <div id="feature-slots" class="feature">
+          <div>
+            <h3>No double bookings, and everyone gets an email</h3>
+            <p>Once a time slot is taken, nobody else can book it on that day. Delete or move the request and the slot is free again.</p>
+            <p>The customer gets an email with the reference, and another when you change the time or the status. You get one for every request a customer sends.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-error">That time slot is already booked. Please choose another one.</div>
+            <div class="mock-mail">
+              <b>Your request 6DD76FA6 with Rapid Plumbing</b>
+              <span>To: sam@example.com</span>
+              <p>We received your request and will contact you to confirm the visit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Facts about the app. The final numbers are in the HTML; home.js only animates them. -->
+    <section class="band band-navy" aria-labelledby="owners-heading">
+      <div class="band-inner">
+        <h2 id="owners-heading" class="section-title">What you get</h2>
+        <ul class="facts">
+          <li><strong><span data-count="4">4</span></strong><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>time slots a day on your page</li>
+          <li><strong><span data-count="4">4</span></strong><span class="meter meter-status" aria-hidden="true"><i></i><i></i><i></i><i></i></span>statuses, from New to Completed</li>
+          <li><strong><span data-count="0" data-from="9">0</span></strong><span class="meter meter-empty" aria-hidden="true"><i></i><i></i><i></i><i></i></span>accounts needed for your customers</li>
+          <li><strong><span data-count="24">24</span>/7</strong><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>your page takes requests while you work or sleep</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="how-heading">
+      <div class="band-inner">
+        <h2 id="how-heading" class="section-title">How it works</h2>
+        <ol class="timeline">
+          <li><h3>Create your page</h3><p>Sign up with your business name and get your own address, like <a href="/r/rapid-plumbing">/r/rapid-plumbing</a>.</p></li>
+          <li><h3>Share the link</h3><p>Customers describe the problem, pick a time and get a reference number.</p></li>
+          <li><h3>Call back and book</h3><p>Move the request to Scheduled, then to Completed when the job is done.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band band-surface" aria-labelledby="trades-heading">
+      <div class="band-inner">
+        <h2 id="trades-heading" class="section-title">Made for two trades</h2>
+        <div class="trade-cards">
+          <article class="card"><img class="photo" src="/images/copper-pipes.webp" width="683" height="1024" loading="lazy" alt="Copper water pipes with red valves"><h3>Plumbing</h3><p>Pipes, drains and water heaters.</p><p><a href="/r/rapid-plumbing">See Rapid Plumbing</a></p></article>
+          <article class="card"><img class="photo" src="/images/heating-gauges.webp" width="1024" height="672" loading="lazy" alt="Temperature gauges on heating pipes"><h3>HVAC</h3><p>Heating, cooling and ventilation.</p><p><a href="/r/nord-heating">See Nord Heating</a></p></article>
+          <article class="card"><img class="photo" src="/images/wall-tap.webp" width="1024" height="685" loading="lazy" alt="A tap and bare pipes on a tiled wall"><h3>Not sure?</h3><p>Customers can choose “Not sure” and describe what they see. You decide who to send.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-navy band-raised" aria-labelledby="customers-heading">
+      <div class="band-inner cta">
+        <div>
+          <h2 id="customers-heading" class="section-title">See it as a customer</h2>
+          <p>Send a test request to a fake business. It takes about a minute.</p>
+        </div>
+        <p class="button-row">
+          <a class="button" href="/r/rapid-plumbing">Try a demo page</a>
+          <a class="button button-on-dark" href="/register.html">Create an account</a>
         </p>
       </div>
-
-      <!-- An example of what lands on the owner's dashboard (fake data). -->
-      <figure class="sample-ticket">
-        <p class="sample-ticket-top"><strong>Sam Example</strong> <span class="tag tag-new">New</span></p>
-        <p>Kitchen sink drains very slowly and smells bad.</p>
-        <p class="muted">Plumbing, preferred date Dec 2</p>
-        <p class="ref-stub">6DD76FA6</p>
-        <figcaption class="muted">A new request, as you see it on your dashboard.</figcaption>
-      </figure>
-    </div>
-
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li>You create an account and get your own public page, like <a href="/r/rapid-plumbing">/r/rapid-plumbing</a>.</li>
-      <li>Customers open it, describe the problem and get a reference number. No account needed.</li>
-      <li>You see the request on your dashboard, call back, and move it to <em>Scheduled</em>, then <em>Completed</em>.</li>
-    </ol>
-
-    <div class="home-grid">
-      <section class="card" aria-labelledby="customers-heading">
-        <h2 id="customers-heading">For customers</h2>
-        <p>No account needed. Open your contractor's page and describe the problem.</p>
-        <p>Demo pages (fake businesses):</p>
-        <ul>
-          <li><a href="/r/rapid-plumbing">Rapid Plumbing</a></li>
-          <li><a href="/r/nord-heating">Nord Heating</a></li>
-        </ul>
-      </section>
-
-      <section class="card" aria-labelledby="owners-heading">
-        <h2 id="owners-heading">For business owners</h2>
-        <p>Create an account to get your own public page and a private dashboard.</p>
-        <p>
-          <a class="button" href="/register.html">Create an account</a>
-          <a class="button button-secondary" href="/login.html">Log in</a>
-        </p>
-      </section>
-    </div>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+    <div class="footer-inner">
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/r/rapid-plumbing">Demo page: Rapid Plumbing</a></li>
+          <li><a href="/r/nord-heating">Demo page: Nord Heating</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Account</h2>
+        <ul>
+          <li><a href="/login.html">Log in</a></li>
+          <li><a href="/register.html">Create an account</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+      </div>
+    </div>
   </footer>
+
+  <script src="/js/home.js"></script>
 </body>
 </html>

@@ -1,24 +1,39 @@
 /* css/style.css
-   The only stylesheet. "Service ticket" design (ARCHITECTURE.md section 6), mobile first. */
+   The only stylesheet, mobile first. Every colour, size and shadow is a token in :root. */
 
 /* Never set "display" on elements we show and hide with the hidden attribute
    (.card, .message, .empty): it would stop "hidden" from working. */
 
+/* The font is our own file (no third-party request). Licence: fonts/OFL.txt. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap; /* show the system font until Inter is loaded */
+}
+
 /* ---------- 1. Tokens ---------- */
 :root {
   color-scheme: light; /* form controls keep these colours even in dark mode */
-  --color-paper: #f2f3ef;
+  --color-navy: #0e2238; /* header, hero, bands, footer */
+  --color-navy-raised: #16304d;
+  --color-paper: #f5f7fa;
   --color-surface: #ffffff;
-  --color-ink: #1b2430;
-  --color-muted: #56616d;
-  --color-line: #c9ced4;
-  --color-line-strong: #8a949e;
-  --color-action: #0b5d4b;
-  --color-action-dark: #084536;
-  --color-signal: #f5c518;
+  --color-ink: #142033;
+  --color-muted: #566275;
+  --color-line: #d6dde6;
+  --color-line-strong: #7f8b9b;
+  --color-action: #1d5fd6;
+  --color-action-dark: #164baa;
+  --color-action-tint: #e6eefb;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #b8c4d6;
+  --color-link-on-dark: #8db8ff;
+  --color-signal: #f5c518; /* only the ticket stub, the New tag and small "you are here" marks */
   --color-danger: #b3261e;
   --color-danger-dark: #8c1d17;
   --color-danger-tint: #fbe9e7;
+  --color-success: #0b5d4b;
   --color-success-tint: #d5ede5;
 
   /* Status tags: text and background */
@@ -31,13 +46,15 @@
   --tag-completed-text: #3f4954;
   --tag-completed-bg: #e4e7ea;
 
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --text-eyebrow: 0.875rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
   --text-ref: 2rem;
-  --text-hero: 2.5rem; /* home page headline on wide screens */
+  --text-hero: clamp(2.25rem, 5vw + 1rem, 3.5rem); /* grows with the screen */
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -46,11 +63,22 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
 
   --radius-control: 6px;
-  --radius-card: 10px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
   --shadow-ticket: 0 1px 0 var(--color-line);
+  --shadow-card: 0 1px 2px rgb(14 34 56 / 6%), 0 4px 12px rgb(14 34 56 / 6%);
+  --shadow-raised: 0 2px 6px rgb(14 34 56 / 12%), 0 18px 40px rgb(14 34 56 / 22%);
   --tap: 2.75rem; /* 44 px, the smallest comfortable tap target */
+
+  --duration-fast: 150ms;
+  --duration: 300ms;
+  --duration-slow: 700ms; /* things that arrive once: home page parts, the ticket */
+  --stagger: 80ms; /* wait between neighbours that arrive one after another */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* ---------- 2. Base ---------- */
@@ -60,7 +88,16 @@
   box-sizing: border-box;
 }
 
+/* Links to a section stop below the sticky header, not under it. */
+html {
+  scroll-padding-top: var(--space-24);
+}
+
+/* A column, so the footer stays at the bottom of short pages. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   font-family: var(--font);
   font-size: var(--text-md);
@@ -76,15 +113,18 @@ h2 {
 }
 
 h1 {
-  font-size: var(--text-xl);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   margin: var(--space-2) 0 var(--space-4);
 }
 
 h2 {
   font-size: var(--text-lg);
-  line-height: 1.3;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-3);
 }
 
@@ -114,12 +154,24 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* The calendar button inside a date field: the ring goes around the whole field. */
+input[type="date"]:focus-within {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* A double tap on a button or link does not zoom the page. */
+a,
+button {
+  touch-action: manipulation;
+}
+
 /* "Skip to main content": off screen until a keyboard user tabs to it. */
 .skip-link {
   position: absolute;
   left: var(--space-4);
   top: -10rem;
-  z-index: 1;
+  z-index: 20; /* above the sticky header */
   padding: var(--space-2) var(--space-4);
   font-weight: 700;
   color: var(--color-ink);
@@ -141,89 +193,169 @@ a:hover {
 }
 
 /* ---------- 3. Layout ---------- */
+/* Thin line above the header: this is a demo. It scrolls away. */
+.notice-bar {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-on-dark-muted);
+  background-color: var(--color-navy-raised);
+}
+
+/* Navy header that stays at the top while the page scrolls. */
 .site-header {
-  background-color: var(--color-ink);
-  color: var(--color-surface);
-  padding: var(--space-1) 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-navy);
+  color: var(--color-on-dark);
+  box-shadow: 0 1px 0 var(--color-navy-raised);
 }
 
-/* Same width and side padding as main, so the header lines up with the page. */
+/* Same width and side padding as the page, so the header lines up with it. */
 .header-inner {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 0 var(--space-4);
-}
-
-.header-wide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
   max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
 }
 
 .site-header a,
 .site-header .button-link {
-  color: var(--color-surface);
+  color: var(--color-on-dark);
 }
 
-/* On the dark header, the focus ring is white. */
+/* On navy, the focus ring is white. */
 .site-header :focus-visible {
-  outline-color: var(--color-surface);
+  outline-color: var(--color-on-dark);
 }
 
 .brand {
-  display: inline-block;
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: var(--tap); /* 44 px tap target */
   text-decoration: none;
 }
 
+.site-header nav {
+  min-width: 0; /* a very long owner name is cut short instead of widening the page */
+}
+
 .site-header nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   list-style: none;
-  margin: var(--space-1) 0 0;
+  margin: 0;
   padding: 0;
 }
 
 .site-header nav li {
-  display: inline-block;
-  margin-right: var(--space-4);
-  overflow-wrap: anywhere; /* a very long owner name breaks instead of widening the page */
+  flex: none;
 }
 
-/* Header links are 44 px tall so they are easy to tap. */
+/* "Signed in as ...": one line, with dots when it does not fit. */
+.site-header nav .signed-in {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-on-dark-muted);
+}
+
 .site-header nav a {
   display: inline-block;
   line-height: var(--tap);
+  text-decoration: none;
 }
 
-/* The link to the page you are on: bold, with a signal-yellow line instead of the underline. */
+.site-header nav a:hover {
+  text-decoration: underline;
+}
+
+/* The bright button on the right: "Create an account". */
+.site-header nav .nav-cta {
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  background-color: var(--color-action);
+  border-radius: var(--radius-control);
+}
+
+.site-header nav .nav-cta:hover {
+  background-color: var(--color-action-dark);
+}
+
+/* The link to the page you are on: bold, with a signal-yellow line under it. */
 .site-header nav a[aria-current="page"] {
   font-weight: 700;
-  text-decoration: none;
-  border-bottom: 3px solid var(--color-signal);
+  box-shadow: inset 0 -3px 0 var(--color-signal);
 }
 
 main {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 48rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) var(--space-8);
-}
-
-main.narrow {
-  max-width: 32rem;
 }
 
 main.wide {
   max-width: 72rem;
 }
 
+/* The same navy footer on every page: one column on phones, three from 48rem. */
 .site-footer {
-  text-align: center;
-  color: var(--color-muted);
+  border-top: 1px solid var(--color-navy-raised); /* an edge when the band above is navy too */
+  color: var(--color-on-dark-muted);
   font-size: var(--text-sm);
-  padding: var(--space-4);
+  background-color: var(--color-navy);
+}
+
+.footer-inner {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.site-footer h2 {
+  font-size: var(--text-md);
+  color: var(--color-on-dark);
+  margin: 0 0 var(--space-1);
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .site-footer p {
-  max-width: none;
+  margin: var(--space-2) 0;
+}
+
+.site-footer a {
+  display: inline-block;
+  line-height: var(--tap);
+  color: var(--color-link-on-dark);
+}
+
+.site-footer a:hover {
+  color: var(--color-on-dark);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--color-on-dark);
 }
 
 /* ---------- 4. Components ---------- */
@@ -233,6 +365,7 @@ main.wide {
   background-color: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: var(--space-6) var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -325,6 +458,13 @@ button,
   border-radius: var(--radius-control);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+/* A small push, so a click is felt at once. */
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.97);
 }
 
 button:hover,
@@ -351,6 +491,19 @@ button:disabled {
   color: var(--color-ink);
   background-color: var(--color-paper);
   border-color: var(--color-ink);
+}
+
+/* Second button on a navy band: white outline. */
+.button-on-dark {
+  color: var(--color-on-dark);
+  background-color: transparent;
+  border-color: var(--color-on-dark-muted);
+}
+
+.button-on-dark:hover {
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
 }
 
 .button-danger {
@@ -433,20 +586,20 @@ button[aria-busy="true"]::after {
 }
 
 .message.success {
-  color: var(--color-action);
+  color: var(--color-success);
   background-color: var(--color-success-tint);
-  border-color: var(--color-action);
+  border-color: var(--color-success);
 }
 
 /* Status tag, like a tag hung on a valve: the word plus a punched hole. */
 .tag {
   display: inline-block;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.75;
   white-space: nowrap;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
 }
 
 .tag::before {
@@ -464,7 +617,10 @@ button[aria-busy="true"]::after {
 .tag-new {
   color: var(--tag-new-text);
   background-color: var(--tag-new-bg);
-  box-shadow: inset 3px 0 0 var(--color-signal);
+}
+
+.tag-new::before {
+  background-color: var(--color-signal);
 }
 
 .tag-contacted {
@@ -497,17 +653,22 @@ button[aria-busy="true"]::after {
   border-left: 6px solid var(--color-signal);
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
   box-shadow: var(--shadow-ticket);
-  animation: stub-in 0.4s ease-out;
+  animation: stub-in var(--duration-slow) var(--ease);
 }
 
+/* The ticket comes out from the top, like from a printer. */
 @keyframes stub-in {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(calc(-1 * var(--space-4)));
+  }
+
+  to {
+    clip-path: inset(0);
   }
 }
 
-/* Table: scrolls sideways inside its own box on phones, never the whole page. */
+/* Table: cards on phones; from 48rem a table that scrolls inside its own box, never the whole page. */
 .table-wrap {
   overflow-x: auto;
 }
@@ -533,27 +694,67 @@ th {
   background-color: var(--color-paper);
 }
 
-/* Totals per status (B-03 fills them in). */
+tbody tr:hover {
+  background-color: var(--color-paper);
+}
+
+/* Delete in a row is quiet until you point at it, so Edit stands out. */
+td .button-danger {
+  color: var(--color-danger);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
+}
+
+td .button-danger:hover {
+  color: var(--color-surface);
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+/* Totals: one tile per status. The edge has the tag's colour, the word says which one it is. */
 .totals {
   list-style: none;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-6);
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .totals li {
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--color-paper);
-  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 5px solid;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.totals .total-new {
+  border-left-color: var(--color-signal);
+}
+
+.totals .total-contacted {
+  border-left-color: var(--tag-contacted-text);
+}
+
+.totals .total-scheduled {
+  border-left-color: var(--tag-scheduled-text);
+}
+
+.totals .total-completed {
+  border-left-color: var(--color-line-strong);
 }
 
 .total-number {
   display: block;
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 /* Empty state: "nothing here yet" with a hint of what to do. */
@@ -561,15 +762,27 @@ th {
   padding: var(--space-6) var(--space-4);
   margin: var(--space-4) 0 0;
   color: var(--color-muted);
+  text-align: center;
+  max-width: none;
   border: 1px dashed var(--color-line-strong);
   border-radius: var(--radius-card);
+}
+
+/* An empty tray. The picture is a mask, so its colour still comes from a token. */
+.empty::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-3);
+  background-color: var(--color-line-strong);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M3 13l3-8h12l3 8v6H3zM3 13h5l1.500 3h5L16 13h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* ---------- 5. Page-specific ---------- */
 
 /* Grids: one column on phones; the @media blocks below add columns. */
 .hero,
-.home-grid,
 .dashboard,
 .form-grid {
   display: grid;
@@ -580,16 +793,14 @@ th {
   row-gap: 0;
 }
 
-/* Grid items won't shrink below their content by default, so a wide table
-   would push the page wider than the phone. min-width: 0 lets them shrink,
-   and the table scrolls inside .table-wrap instead. */
+/* Grid items won't shrink below their content by default, so a wide table would push
+   the page wider. min-width: 0 lets them shrink, and the table scrolls inside .table-wrap. */
 .dashboard-tools,
 .dashboard-list {
   min-width: 0;
 }
 
 /* The grid gap already spaces these cards. */
-.home-grid .card,
 .dashboard .card {
   margin-bottom: 0;
 }
@@ -598,10 +809,82 @@ th {
   margin-bottom: var(--space-4);
 }
 
-/* Home page */
+/* Business name on the left, copy button on the right (under it on phones). */
+.dashboard-head {
+  margin-bottom: var(--space-4);
+}
+
+/* Lets a very long business name break instead of widening the page. */
+.dashboard-head > div {
+  min-width: 0;
+}
+
+.dashboard-head h1 {
+  margin-top: 0;
+}
+
+.dashboard-head p {
+  margin: 0 0 var(--space-3);
+}
+
+.dashboard-head .muted {
+  min-height: 1.5rem; /* room for "Link copied.", so the page does not jump */
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Home page: full-width bands, with the content capped at the header's width. */
+main.home {
+  max-width: none;
+  padding: 0;
+}
+
+.band-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+}
+
+.band-navy {
+  color: var(--color-on-dark);
+  background-color: var(--color-navy);
+}
+
+/* A lighter navy, so the last band does not melt into the footer. */
+.band-raised {
+  background-color: var(--color-navy-raised);
+}
+
+.band-navy :focus-visible {
+  outline-color: var(--color-on-dark);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  color: var(--color-link-on-dark);
+}
+
 .hero {
+  gap: var(--space-12);
   align-items: center;
-  margin-bottom: var(--space-8);
+}
+
+.hero > * {
+  min-width: 0;
+}
+
+.hero h1 {
+  font-size: var(--text-hero);
+  margin: 0 0 var(--space-4);
+}
+
+/* The word that changes has its own line, so the rest of the page never moves. */
+#hero-word {
+  display: block;
+  white-space: nowrap;
+  color: var(--color-link-on-dark);
 }
 
 .lead {
@@ -609,57 +892,695 @@ th {
   line-height: 1.5;
 }
 
-/* The example request next to the headline: a ticket on the paper background. */
-.sample-ticket {
+.hero .lead {
+  color: var(--color-on-dark-muted);
+  margin: 0 0 var(--space-6);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-6) var(--space-4) var(--space-4);
+}
+
+.button-row .button {
+  margin: 0;
+}
+
+/* The line under the hero buttons. */
+.trusted {
+  margin: var(--space-6) 0 0;
+  font-weight: 600;
+  color: var(--color-on-dark);
+}
+
+/* Product drawings made of HTML and CSS ("mocks"): small, fake, and hidden from screen readers. */
+.mock {
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
   background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-ticket);
+  box-shadow: var(--shadow-raised);
 }
 
-.sample-ticket p {
-  margin: 0 0 var(--space-2);
+.mock b {
+  display: block;
 }
 
-.sample-ticket-top strong {
-  margin-right: var(--space-2);
+.mock-bar,
+.mock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
-.sample-ticket .ref-stub {
+.mock-bar {
+  padding-bottom: var(--space-3);
+}
+
+.mock-bar span {
+  color: var(--color-muted);
+}
+
+.mock-row {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.mock-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+}
+
+.mock-tiles span {
+  padding: var(--space-2);
+  background-color: var(--color-paper);
+  border-radius: var(--radius-control);
+}
+
+.mock-tiles b {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+
+/* The ticket the customer keeps: it overlaps the corner of the dashboard. */
+.hero-art {
+  margin: 0;
+}
+
+/* Photos (public/images, credits in CREDITS.txt): all cropped to the same shape. */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+
+/* The dashboard drawing covers the bottom of the photo. */
+.hero-photo {
+  aspect-ratio: 2 / 1;
+  border-radius: var(--radius-card);
+}
+
+.hero-photo + .mock {
+  position: relative;
+  margin: calc(-1 * var(--space-16)) var(--space-4) 0;
+}
+
+.hero-stub {
+  position: relative;
+  width: fit-content;
+  margin: calc(-1 * var(--space-6)) var(--space-4) 0 auto;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  background-color: var(--color-signal);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+}
+
+/* The number, under a dashed tear line. */
+.hero-stub b {
+  display: block;
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  border-top: 2px dashed var(--color-ink);
+}
+
+.hero-art figcaption {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-on-dark-muted);
+}
+
+/* Line icons drawn in the page (SVG): they take the colour of the text. */
+.icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trade-strip {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.trade-strip .band-inner {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+
+.trade-strip h2 {
+  font-size: var(--text-md);
+  color: var(--color-muted);
+}
+
+.trade-strip ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trade-strip li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.trade-strip .icon {
+  color: var(--color-action);
+}
+
+.section-title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-4);
+}
+
+/* Pills: links that jump to a feature. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-12);
+  padding: 0;
+}
+
+.pills a {
+  display: inline-block;
+  padding: 0 var(--space-4);
+  line-height: var(--tap);
+  font-weight: 600;
+  text-decoration: none;
+  background-color: var(--color-action-tint);
+  color: var(--color-action-dark);
+  border-radius: var(--radius-pill);
+}
+
+.pills a:hover {
+  text-decoration: underline;
+}
+
+/* Feature: text and a drawing. From 64rem side by side, every other one flipped. */
+.feature {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  margin-bottom: var(--space-16);
+}
+
+.feature:last-child {
+  margin-bottom: 0;
+}
+
+.feature > * {
+  min-width: 0;
+}
+
+.feature h3 {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-3);
+}
+
+.feature .mock {
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+}
+
+/* Motion on the home page. home.js adds .reveal and .pop, then .shown when the part comes
+   into view. --i is the place in the row: neighbours arrive one after another. */
+.reveal {
+  transition: opacity var(--duration-slow) var(--ease), transform var(--duration-slow) var(--ease);
+  transition-delay: calc(var(--i) * var(--stagger));
+}
+
+.reveal:not(.shown) {
+  opacity: 0;
+  transform: translateY(var(--space-8));
+}
+
+/* Lines inside a drawing follow the drawing itself. */
+.pop {
+  transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease);
+  transition-delay: calc(var(--duration) + var(--i) * var(--stagger) * 2);
+}
+
+.reveal:not(.shown) .pop {
+  opacity: 0;
+  transform: translateX(var(--space-6));
+}
+
+/* The trade icons turn into place, like a valve. */
+.reveal .icon {
+  transition: transform var(--duration-slow) var(--ease);
+  transition-delay: calc(var(--i) * var(--stagger));
+}
+
+.reveal:not(.shown) .icon {
+  transform: rotate(-90deg);
+}
+
+/* The hero arrives once, when the page opens: photo, dashboard, then the ticket. */
+.hero-photo {
+  animation: rise var(--duration-slow) var(--ease) backwards;
+}
+
+.hero-photo + .mock {
+  animation: rise var(--duration-slow) var(--ease) calc(var(--stagger) * 2) backwards;
+}
+
+.hero-art .hero-stub {
+  animation: stamp var(--duration) var(--ease) var(--duration-slow) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.25) rotate(-6deg);
+  }
+}
+
+/* The booking demo grows downwards when the ticket appears, so its button stays in place. */
+.feature-demo {
+  align-items: start;
+}
+
+#demo-label {
+  margin-bottom: var(--space-1);
+}
+
+#demo-result .hero-stub {
+  margin: var(--space-4) 0 0;
+  box-shadow: none;
+  animation: stamp var(--duration) var(--ease);
+}
+
+#demo-result p {
+  margin: var(--space-3) 0 0;
+}
+
+.mock-field b {
+  margin-bottom: var(--space-1);
+}
+
+.mock-field span {
+  display: block;
+  min-height: 2.5rem; /* keeps its height while home.js types the text */
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+}
+
+.mock-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.mock-slots button {
+  margin: 0;
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: normal;
+  text-align: left;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border-color: var(--color-line-strong);
+}
+
+.mock-slots button:hover {
+  border-color: var(--color-action);
+}
+
+.mock-slots button:disabled {
+  color: var(--color-muted);
+  background-color: var(--color-paper);
+  border: 1px dashed var(--color-line-strong);
+  cursor: not-allowed;
+}
+
+.mock-slots [aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--color-action-dark);
+  background-color: var(--color-action-tint);
+  border-color: var(--color-action);
+}
+
+.mock-foot {
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.mock-error {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  color: var(--color-danger);
+  background-color: var(--color-danger-tint);
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-control);
+}
+
+.mock-mail {
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+}
+
+.mock-mail span {
+  color: var(--color-muted);
+}
+
+.mock-mail p {
+  margin: var(--space-3) 0 0;
+}
+
+.band-surface {
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--color-on-dark-muted);
+}
+
+.facts strong {
+  display: block;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-dark);
+}
+
+/* "Pause animations": quiet, on the navy bands. */
+.loop-pause {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-on-dark-muted);
+}
+
+/* A row of small bars under each number: 4 slots, 4 statuses, 0 accounts, 24 hours. */
+.meter {
+  display: flex;
+  gap: 3px;
+  max-width: 12rem;
   margin: var(--space-3) 0;
 }
 
-.sample-ticket figcaption {
-  font-size: var(--text-sm);
+.meter i {
+  flex: 1;
+  height: var(--space-2);
+  color: var(--color-link-on-dark);
+  background-color: currentColor;
+  border: 1px solid;
+  border-radius: 2px;
+  transition: opacity var(--duration) var(--ease), background-color var(--duration) var(--ease);
 }
 
-.steps {
-  padding-left: var(--space-6);
+.meter-status i:nth-child(1) {
+  color: var(--tag-new-bg);
+}
+
+.meter-status i:nth-child(2) {
+  color: var(--tag-contacted-bg);
+}
+
+.meter-status i:nth-child(3) {
+  color: var(--tag-scheduled-bg);
+}
+
+.meter-status i:nth-child(4) {
+  color: var(--tag-completed-bg);
+}
+
+.meter-empty i {
+  background-color: transparent;
+}
+
+/* The start of each replay: dim bars, then they fill up one by one. The "0" bars start full, then empty. */
+.waiting .meter i {
+  opacity: 0.2;
+  transition: none;
+}
+
+.waiting .meter-empty i {
+  opacity: 1;
+  background-color: currentColor;
+}
+
+/* Steps in order, joined by a line. */
+.timeline {
+  display: grid;
+  gap: var(--space-8);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+
+.timeline li {
+  position: relative;
+  padding-left: var(--space-16);
+  counter-increment: step;
+}
+
+.timeline li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1; /* over the line */
+  width: var(--tap);
+  line-height: var(--tap);
+  font-weight: 800;
+  text-align: center;
+  color: var(--color-surface);
+  background-color: var(--color-action);
+  border-radius: 50%;
+  transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+/* The ring that goes from step to step (home.js). */
+.timeline .current::before {
+  box-shadow: 0 0 0 var(--space-1) var(--color-signal);
+  transform: scale(1.1);
+}
+
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tap) / 2 - 1px);
+  top: var(--tap);
+  bottom: calc(-1 * var(--space-8));
+  width: 2px;
+  background-color: var(--color-line-strong);
+  transform-origin: left top;
+  transition: transform var(--duration-slow) var(--ease) calc(var(--duration) + var(--i, 0) * var(--duration));
+}
+
+/* The line grows from one step to the next. */
+.timeline .reveal:not(.shown)::after {
+  transform: scale(0);
+}
+
+.timeline h3,
+.trade-cards h3 {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.trade-cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trade-cards .card {
+  margin: 0;
+}
+
+.trade-cards .photo {
+  margin-bottom: var(--space-4);
+}
+
+.cta {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.cta h2 {
+  margin-bottom: var(--space-2);
+}
+
+.cta p {
+  margin: 0;
+  color: var(--color-on-dark-muted);
+}
+
+/* Login and register: the form alone on phones, split with a navy panel from 64rem. */
+main.auth {
+  display: grid;
+  max-width: none;
+  padding: 0;
+}
+
+.auth-form {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.auth-panel {
+  display: none;
+}
+
+.auth-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-panel li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.auth-panel .icon {
+  color: var(--color-link-on-dark);
+}
+
+.auth-panel .hero-stub {
+  margin: var(--space-6) 0 0;
+}
+
+/* Request page: a navy band with the business name, and the form card over its edge. */
+main.request-page {
+  max-width: none;
+  padding: 0 0 var(--space-12);
+}
+
+.page-band {
+  padding: var(--space-8) var(--space-4) var(--space-16);
+}
+
+.page-band > *,
+.request-page > .card,
+.request-page > .message {
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Pulled up over the band. The sides keep the same margin as the text on phones. */
+.request-page > .card,
+.request-page > .message {
+  position: relative;
+  width: calc(100% - 2 * var(--space-4));
+  margin-top: calc(-1 * var(--space-12));
+}
+
+.request-page > .card {
+  box-shadow: var(--shadow-raised);
+}
+
+/* The confirmation: a ticket with a yellow top edge and the number in full size. */
+.ticket {
+  border-top: 8px solid var(--color-signal);
+}
+
+.ticket h2 {
+  font-size: var(--text-xl);
+}
+
+.ticket .ref-stub {
+  display: block;
+  width: fit-content;
+  font-size: var(--text-2xl);
+}
+
+#booked-time {
+  font-weight: 700;
+}
+
+/* 404: the whole page is a navy band with a ticket for a page that isn't there. */
+main.not-found {
+  display: grid;
+  place-content: center;
+  max-width: none;
+  padding: var(--space-12) var(--space-4);
+}
+
+.not-found .hero-stub {
   margin: 0 0 var(--space-8);
 }
 
-.steps li {
-  margin-bottom: var(--space-2);
-  padding-left: var(--space-1);
+.not-found .hero-stub b {
+  font-size: var(--text-hero);
 }
 
-.steps li::marker {
-  font-weight: 700;
-  color: var(--color-action);
+.not-found p {
+  margin-bottom: var(--space-6);
+}
+
+/* Dashboard editor: a blue top edge says "you are editing". */
+#editor {
+  border-top: 5px solid var(--color-action);
+  box-shadow: var(--shadow-raised);
 }
 
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
-  .header-inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .site-header nav ul {
-    margin: 0;
+  .footer-inner {
+    grid-template-columns: repeat(3, 1fr);
+    padding: var(--space-12) var(--space-4);
   }
 
   .card {
@@ -670,23 +1591,35 @@ th {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  /* Mouse users get a slightly smaller row button; phones keep 44 px. */
-  .button-small {
-    min-height: 2.25rem;
+  .mock-tiles {
+    grid-template-columns: repeat(4, 1fr);
   }
 
-  /* Home: text and example ticket side by side; the two sections side by side. */
-  .hero {
-    grid-template-columns: 3fr 2fr;
-    gap: var(--space-8);
+  .trade-strip ul {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .hero h1 {
-    font-size: var(--text-hero);
+  .timeline,
+  .trade-cards {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .home-grid {
-    grid-template-columns: repeat(2, 1fr);
+  /* The steps sit side by side, so the line runs across. */
+  .timeline li {
+    padding: var(--space-16) 0 0;
+  }
+
+  .timeline li:not(:last-child)::after {
+    left: var(--tap);
+    right: calc(-1 * var(--space-8));
+    top: calc(var(--tap) / 2 - 1px);
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .cta {
+    grid-template-columns: 1fr auto;
   }
 
   /* Editor: two fields per row; the problem and notes boxes use the full width.
@@ -701,30 +1634,182 @@ th {
   }
 }
 
-/* Laptops: 12-column grid, tools in 4 columns and the list in 8. */
+/* Laptops and wider. */
 @media (min-width: 64rem) {
-  .dashboard {
-    grid-template-columns: repeat(12, 1fr);
-    align-items: start;
+  main.auth {
+    grid-template-columns: 2fr 3fr;
   }
 
+  .auth-form {
+    align-self: center;
+  }
+
+  /* First on screen, but after the form for the keyboard and screen readers. */
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    order: -1;
+    padding: var(--space-12);
+    padding-left: max(var(--space-4), calc((100vw - 72rem) / 2 + var(--space-4))); /* under the logo */
+    color: var(--color-on-dark);
+    background-color: var(--color-navy-raised);
+  }
+
+  .band-inner {
+    padding: var(--space-16) var(--space-4);
+  }
+
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .trade-strip ul {
+    grid-template-columns: repeat(6, auto);
+    justify-content: space-between;
+  }
+
+  .feature {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-16);
+    margin-bottom: var(--space-24);
+  }
+
+  .dashboard-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  /* A long business name never squeezes the copy button. */
+  .dashboard-head > div:last-child {
+    flex: none;
+    max-width: 14rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .feature-flip .mock {
+    order: -1;
+  }
+
+  /* Laptops get a slightly smaller row button; phones and tablets keep 44 px. */
+  .button-small {
+    min-height: 2.25rem;
+  }
+
+  /* Toolbar: search, the two filters and the add button in one row. */
   .dashboard-tools {
-    grid-column: span 4;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 0 var(--space-4);
+    align-items: end;
   }
 
-  .dashboard-list {
-    grid-column: span 8;
+  .dashboard-tools h2 {
+    grid-column: 1 / -1;
   }
 
-  /* The tools column is narrow, so the totals go back to 2 per row. */
-  .dashboard-tools .totals {
-    grid-template-columns: repeat(2, 1fr);
+  .dashboard-tools .field,
+  .dashboard-tools button {
+    margin: 0;
+  }
+}
+
+/* Phones: each table row becomes a small card, so nothing scrolls sideways. */
+@media (max-width: 47.99rem) {
+  /* Less space in the header, so it fits on the smallest phones (320 px). */
+  .header-inner,
+  .site-header nav ul {
+    gap: var(--space-2);
   }
 
-  /* Tighter cells so the whole table, Delete button included, fits the list column. */
-  .dashboard-list th,
-  .dashboard-list td {
+  /* Only the name fits in the header; "Signed in as" is still read out. */
+  .signed-in-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+  }
+
+  /* The column names are next to each value instead; screen readers still get the real ones. */
+  .table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap tr {
+    margin-bottom: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .table-wrap td {
+    position: relative;
+    padding: var(--space-1) 0 var(--space-1) 8rem;
+    border: none;
+    white-space: normal;
+    overflow-wrap: anywhere; /* a very long name breaks instead of widening the card */
+  }
+
+  .table-wrap td::before {
+    content: attr(data-label);
+    content: attr(data-label) / ""; /* newer browsers: not read out twice */
+    position: absolute;
+    left: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+}
+
+/* With room for a real table, its head stays visible while a long list scrolls. */
+@media (min-width: 48rem) {
+  .table-wrap {
+    max-height: 75vh;
+    overflow-y: auto;
+    scroll-padding-top: var(--space-12); /* a focused row button never stops under the sticky head */
+  }
+
+  /* Tighter cells, so the whole table fits on a tablet, Delete button included. */
+  .table-wrap th,
+  .table-wrap td {
     padding: var(--space-3) var(--space-2);
+  }
+
+  /* A long name goes on two lines; the phone number stays on one. */
+  .table-wrap td:nth-child(2) {
+    white-space: normal;
+  }
+
+  .table-wrap td small {
+    white-space: nowrap;
+  }
+
+  .table-wrap th {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* Tablets only: a little more room for the table. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .dashboard-list {
+    padding: var(--space-6) var(--space-4);
   }
 }
 
@@ -734,5 +1819,38 @@ th {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* "Print this ticket": only the ticket goes on paper. */
+@media print {
+  /* Parts nobody scrolled to yet are printed too. */
+  .reveal,
+  .reveal .pop {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .notice-bar,
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .ticket button {
+    display: none;
+  }
+
+  .page-band {
+    color: var(--color-ink);
+    background-color: transparent;
+  }
+
+  /* Other navy bands print as they are, so their light text stays readable. */
+  .band-navy:not(.page-band) {
+    print-color-adjust: exact;
+  }
+
+  .request-page > .card {
+    margin-top: 0;
+    box-shadow: none;
   }
 }

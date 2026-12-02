@@ -4,18 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Request service | SlotCraft</title>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <p class="notice-bar">Demo project: all businesses and requests are fake.</p>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">SlotCraft</a>
+      <a class="brand" translate="no" href="/">SlotCraft</a>
     </div>
   </header>
 
-  <main id="main" class="narrow">
-    <h1>Request service from <span id="business-name">this business</span></h1>
+  <main id="main" class="request-page">
+    <div class="band-navy page-band">
+      <h1>Request service from <span id="business-name">this business</span></h1>
+    </div>
 
     <div id="page-message" class="message" role="alert" tabindex="-1" hidden></div>
 
@@ -96,18 +100,32 @@
     </section>
 
     <!-- Shown after a successful submit -->
-    <section id="success-section" class="card" aria-labelledby="success-heading" hidden>
+    <section id="success-section" class="card ticket" aria-labelledby="success-heading" hidden>
       <h2 id="success-heading" tabindex="-1">Thank you, your request was sent!</h2>
       <p>Your reference number:</p>
       <p id="reference" class="ref-stub"></p>
       <p id="booked-time"></p>
       <p id="confirmation-email"></p>
       <p>Keep the reference in case you call us. We will contact you soon to confirm the visit.</p>
+      <button type="button" class="button-secondary" onclick="window.print()">Print this ticket</button>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+    <div class="footer-inner">
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/r/rapid-plumbing">Demo page: Rapid Plumbing</a></li>
+          <li><a href="/r/nord-heating">Demo page: Nord Heating</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p>SlotCraft, a SOEN 287 project. All demo data is fake.</p>
+      </div>
+    </div>
   </footer>
 
   <script src="/js/common.js"></script>
