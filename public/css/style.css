@@ -304,6 +304,7 @@ main.wide {
 
 /* The same navy footer on every page: one column on phones, three from 48rem. */
 .site-footer {
+  border-top: 1px solid var(--color-navy-raised); /* an edge when the band above is navy too */
   color: var(--color-on-dark-muted);
   font-size: var(--text-sm);
   background-color: var(--color-navy);
@@ -1348,6 +1349,26 @@ main.request-page {
 
 #booked-time {
   font-weight: 700;
+}
+
+/* 404: the whole page is a navy band with a ticket for a page that isn't there. */
+main.not-found {
+  display: grid;
+  place-content: center;
+  max-width: none;
+  padding: var(--space-12) var(--space-4);
+}
+
+.not-found .hero-stub {
+  margin: 0 0 var(--space-8);
+}
+
+.not-found .hero-stub b {
+  font-size: var(--text-hero);
+}
+
+.not-found p {
+  margin-bottom: var(--space-6);
 }
 
 /* Dashboard editor: a blue top edge says "you are editing". */
