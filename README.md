@@ -95,7 +95,10 @@ slotcraft/
 ├─ .env.example         every environment variable, with a safe example value
 ├─ lib/
 │  ├─ store.js          the only code that reads and writes data/*.json
-│  ├─ validate.js       server-side checks for every form
+│  ├─ validate.js       server-side checks for every form; the time slots (SLOTS)
+│  ├─ booking.js        finds a slot conflict (409) and lists a day's free slots
+│  ├─ mailer.js         sends one email by SMTP, or saves it in data/outbox/
+│  ├─ notify.js         the four emails: ticket, owner alert, update, cancelled
 │  ├─ auth-check.js     login guards for API routes (401) and pages (redirect)
 │  └─ rate-limit.js     attempts per IP address on login, register and the customer form (429)
 ├─ routes/
@@ -112,8 +115,9 @@ slotcraft/
 │  ├─ css/style.css     the only stylesheet; design tokens at the top
 │  └─ js/               common.js (shared helpers) + one script per page
 ├─ scripts/seed.js      fake demo data (npm run seed)
-├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit (*.test.js)
-└─ data/                users.json, requests.json (created at runtime, not in Git)
+├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit,
+│                       booking, email, notify-wiring (*.test.js)
+└─ data/                users.json, requests.json, outbox/ (created at runtime, not in Git)
 ```
 
 `ARCHITECTURE.md` has the full structure, the coding rules and the design system.
@@ -198,7 +202,10 @@ The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:0
 - **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (no other site can show our pages in a frame, against clickjacking), `Referrer-Policy: same-origin`. `X-Powered-By` is turned off so the framework isn't advertised.
 - **Isolation:** the owner id always comes from the session, never from the browser. Each lookup matches the request id **and** the owner id (`findMyRequestIndex` in `routes/requests.js`), so another owner's request answers 404, not 403, which would confirm that it exists. Customers can't set a status or an owner: the owner comes from the page address and the status always starts as `New`.
 - **XSS:** user text is always shown with `textContent`, never `innerHTML`. A name like `<script>alert("XSS")</script>` shows as plain text.
-- **Input:** every form is checked again on the server (`lib/validate.js`): lengths, email and phone patterns, text only (a number or list gives 400), trades and statuses from a fixed list, real calendar dates, no past dates for customers (the server accepts its own "yesterday", because a customer in another time zone can still be on that day).
+- **Input:** every form is checked again on the server (`lib/validate.js`): lengths, email and phone patterns, text only (a number or list gives 400), trades, statuses and time slots from a fixed list, a date and a slot both or neither, real calendar dates, no past dates for customers (the server accepts its own "yesterday", because a customer in another time zone can still be on that day).
+- **Double booking:** checked on the server (`findSlotConflict()` in `lib/booking.js`), never trusted to the browser, where the "(booked)" options are only a convenience. Each route reads the requests, checks the slot and saves with synchronous calls and no `await` in between. Node runs one piece of JavaScript at a time, so two customers sending the same slot at the same moment can't both pass the check: the second one gets 409.
+- **Slots API:** `GET /api/public/:slug/slots` returns only the 4 slots and `true` or `false` for each. No names, emails, ids or references, so a stranger learns only that a slot is taken.
+- **Emails:** plain text only, so nothing in them can run. Subjects contain only the reference and the business name, never text a customer typed, so a name with a line break can't add a header such as `Bcc:` (header injection); `lib/mailer.js` also strips line breaks from the address and subject. Emails are sent after the answer, and a failure is caught and logged, so it never changes the HTTP answer or crashes the server. The SMTP password lives only in `.env`.
 - **Body limit:** request bodies over 20 kb are refused with 413.
 - **Error handler** (`server.js`): bad JSON gives 400, too large gives 413, any other mistake in the request itself gives 400 "The request could not be read.", anything else gives a generic 500 message. Error details are printed on the server only, and not at all in production.
 - **Secrets:** `SESSION_SECRET` lives only in `.env`, which is git-ignored, like `data/`. `npm run start:prod` refuses to start without it.
