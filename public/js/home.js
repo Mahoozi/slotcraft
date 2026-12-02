@@ -26,13 +26,9 @@ document.getElementById("demo-send").onclick = function () {
 
 /* ---------- 2. Motion ---------- */
 
-// "What you get": the numbers count and the bars fill, again every 3 seconds.
-const FACTS_LOOP = 3000; // milliseconds
+const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)"; // the same curve as --ease in style.css
 const factsList = document.querySelector(".facts");
 let factsRun = 0; // goes up at each replay, so an older count stops
-let factsTimer = null;
-let factsOnScreen = false;
-let factsPaused = false;
 
 // Counts to the number already written in the HTML (from data-from, or from 0).
 function countUp(element) {
@@ -58,6 +54,7 @@ function countUp(element) {
   requestAnimationFrame(step);
 }
 
+// "What you get": the bars fill again and the numbers count again.
 function playFacts() {
   factsRun++;
   factsList.classList.add("waiting"); // the bars jump back to the start...
@@ -66,32 +63,108 @@ function playFacts() {
   factsList.querySelectorAll("[data-count]").forEach(countUp);
 }
 
-// Plays only while the section is on screen and not paused.
-function updateFactsLoop() {
-  clearInterval(factsTimer);
-  if (factsOnScreen && !factsPaused) {
-    playFacts();
-    factsTimer = setInterval(playFacts, FACTS_LOOP);
+// The big word in the headline. Each one must fit in "Never miss a ... again".
+const WORDS = ["service call", "plumbing job", "heating call", "weekend call", "late-night call"];
+let wordNow = 0;
+
+function nextWord() {
+  const word = document.getElementById("hero-word");
+  wordNow = (wordNow + 1) % WORDS.length; // after the last word, back to the first
+  const leaving = word.animate(
+    { opacity: [1, 0], transform: ["none", "translateY(-30%)"] },
+    { duration: 200, easing: EASE }
+  );
+  leaving.onfinish = function () {
+    word.textContent = WORDS[wordNow];
+    word.animate({ opacity: [0, 1], transform: ["translateY(40%)", "none"] }, { duration: 500, easing: EASE });
+  };
+}
+
+// The dashboard drawing: the first request moves to its next status, and the totals follow.
+const HERO_STATUSES = ["New", "Contacted", "Scheduled", "Completed"];
+const OTHER_REQUESTS = [0, 1, 1, 1]; // the 3 requests that do not move, per status
+let statusNow = 0;
+
+function nextStatus() {
+  const tag = document.getElementById("hero-tag");
+  const totals = document.querySelectorAll("#hero-tiles b");
+  statusNow = (statusNow + 1) % HERO_STATUSES.length;
+  tag.textContent = HERO_STATUSES[statusNow];
+  tag.className = "tag tag-" + HERO_STATUSES[statusNow].toLowerCase();
+  tag.animate({ transform: ["scale(1.2)", "none"] }, { duration: 500, easing: EASE });
+  totals.forEach(function (total, i) {
+    total.textContent = OTHER_REQUESTS[i] + (i === statusNow ? 1 : 0);
+  });
+}
+
+// The trade icons grow for a moment, one after the other.
+const tradeIcons = document.querySelectorAll(".trade-strip .icon");
+let iconNow = -1;
+
+function nextIcon() {
+  iconNow = (iconNow + 1) % tradeIcons.length;
+  tradeIcons[iconNow].animate({ transform: ["none", "scale(1.35)", "none"] }, { duration: 800, easing: "ease-in-out" });
+}
+
+// "How it works": a ring goes from step to step.
+const steps = document.querySelectorAll(".timeline li");
+let stepNow = -1;
+
+function nextStep() {
+  stepNow = (stepNow + 1) % steps.length;
+  steps.forEach(function (step, i) {
+    step.classList.toggle("current", i === stepNow);
+  });
+}
+
+// Every animation that repeats: what to watch, what to play, how often (milliseconds).
+const loops = [
+  { area: document.querySelector(".hero h1"), play: nextWord, every: 3000 },
+  { area: document.querySelector(".hero-art"), play: nextStatus, every: 3000 },
+  { area: document.querySelector(".trade-strip"), play: nextIcon, every: 1200 },
+  { area: factsList, play: playFacts, every: 3000, playAtOnce: true },
+  { area: document.querySelector(".timeline"), play: nextStep, every: 1500 },
+];
+let loopsPaused = false;
+
+// A loop runs only while its area is on screen and nothing is paused.
+function updateLoop(loop) {
+  clearInterval(loop.timer);
+  if (loop.onScreen && !loopsPaused) {
+    if (loop.playAtOnce) {
+      loop.play();
+    }
+    loop.timer = setInterval(loop.play, loop.every);
   }
 }
 
-function startFactsLoop() {
-  // Motion that never stops needs a way to pause it. Made here: without motion there is no button.
+// Motion that never stops needs a way to pause it. Every pause button stops all the loops.
+// Made here and not in the HTML: without motion there is no button.
+function addPauseButton(after) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "button-on-dark facts-pause";
-  button.textContent = "Pause animation";
+  button.className = "button-link loop-pause";
+  button.textContent = "Pause animations";
   button.onclick = function () {
-    factsPaused = !factsPaused;
-    button.textContent = factsPaused ? "Play animation" : "Pause animation";
-    updateFactsLoop();
+    loopsPaused = !loopsPaused;
+    for (const other of document.querySelectorAll(".loop-pause")) {
+      other.textContent = loopsPaused ? "Play animations" : "Pause animations";
+    }
+    loops.forEach(updateLoop);
   };
-  factsList.after(button);
+  after.after(button);
+}
 
-  new IntersectionObserver(function (entries) {
-    factsOnScreen = entries[entries.length - 1].isIntersecting;
-    updateFactsLoop();
-  }, { threshold: 0.2 }).observe(factsList);
+function startLoops() {
+  addPauseButton(document.getElementById("hero-trusted"));
+  addPauseButton(factsList);
+
+  for (const loop of loops) {
+    new IntersectionObserver(function (entries) {
+      loop.onScreen = entries[entries.length - 1].isIntersecting;
+      updateLoop(loop);
+    }, { threshold: 0.2 }).observe(loop.area);
+  }
 }
 
 // Writes the text again, one letter at a time.
@@ -156,5 +229,5 @@ function startMotion() {
 // People who asked for less motion get the finished page: nothing moves.
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   startMotion();
-  startFactsLoop();
+  startLoops();
 }

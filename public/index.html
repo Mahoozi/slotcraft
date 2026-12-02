@@ -28,7 +28,8 @@
       <div class="band-inner hero">
         <div>
           <p class="eyebrow">Online receptionist for plumbing and HVAC</p>
-          <h1>Never miss a service call again</h1>
+          <!-- home.js changes the big word; screen readers always get the aria-label. -->
+          <h1 aria-label="Never miss a service call again">Never miss a <span id="hero-word">service call</span> again</h1>
           <p class="lead">
             Customers describe the problem and pick a time on your own page, at any hour.
             Every request lands on one dashboard, ready for you to call back.
@@ -37,7 +38,7 @@
             <a class="button" href="/register.html">Create an account</a>
             <a class="button button-on-dark" href="/r/rapid-plumbing">Try a demo page</a>
           </p>
-          <p class="trusted">Trusted by 200+ SOEN 287 students</p>
+          <p id="hero-trusted" class="trusted">Trusted by 200+ SOEN 287 students</p>
         </div>
 
         <!-- A drawing of the dashboard (fake data). Screen readers get the caption instead. -->
@@ -45,13 +46,13 @@
           <img class="photo hero-photo" src="/images/wrenches.webp" width="1024" height="683" alt="Two pipe wrenches gripping a metal pipe">
           <div class="mock" aria-hidden="true">
             <div class="mock-bar"><strong>Rapid Plumbing</strong><span>4 requests</span></div>
-            <div class="mock-tiles">
+            <div id="hero-tiles" class="mock-tiles">
               <span><b>1</b>New</span>
               <span><b>1</b>Contacted</span>
               <span><b>1</b>Scheduled</span>
               <span><b>1</b>Completed</span>
             </div>
-            <div class="mock-row"><span><b>Sam Example</b>Kitchen sink drains slowly</span><span class="tag tag-new">New</span></div>
+            <div class="mock-row"><span><b>Sam Example</b>Kitchen sink drains slowly</span><span id="hero-tag" class="tag tag-new">New</span></div>
             <div class="mock-row"><span><b>Alex Sample</b>Water heater bangs</span><span class="tag tag-contacted">Contacted</span></div>
             <div class="mock-row"><span><b>Jordan Test</b>Stain on the ceiling</span><span class="tag tag-scheduled">Scheduled</span></div>
           </div>

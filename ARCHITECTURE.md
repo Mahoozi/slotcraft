@@ -326,7 +326,8 @@ Check this list before adding a new class.
 | `.trade-strip`, `.pills`, `.feature`, `.feature-flip`, `.facts`, `.timeline`, `.trade-cards`, `.cta` | the home page sections, top to bottom |
 | `.reveal`, `.pop`, `.shown` | added by `home.js`: parts of the home page fade and slide in when they come into view; `.pop` lines follow inside a drawing. `--i` is the place in the row, for the delay |
 | `.meter`, `.meter-status`, `.meter-empty` | the row of small bars under each number in "What you get" |
-| `.waiting`, `.facts-pause` | added by `home.js`: the start of each 3-second replay, and the Pause animation button (WCAG 2.2.2) |
+| `.waiting`, `.current`, `.loop-pause` | added by `home.js`: the start of each "What you get" replay, the ring on a "How it works" step, and the Pause animations buttons (WCAG 2.2.2) |
+| `#hero-word` | the word in the headline that changes; the `h1` has a fixed `aria-label` |
 | `.feature-demo`, `#demo-slots`, `#demo-send`, `#demo-result` | the booking demo: real buttons, but nothing is sent to the server |
 | `.auth-form`, `.auth-panel` | login and register: the form, and the panel beside it from 64rem |
 | `.page-band`, `.ticket` | request page: the navy band, and the confirmation card |

@@ -132,15 +132,19 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 **Does *Send request* on the home page send something?** No. It is a small demo in `home.js`: `pickSlot()` marks the chosen slot with `aria-pressed`, and the button shows an example ticket. The real form is on `/r/rapid-plumbing`.
 
-**How do the numbers in "What you get" move?** An `IntersectionObserver` tells us when the list is on screen. `playFacts()` then runs at once and every 3 seconds (`setInterval`, `FACTS_LOOP` in `home.js`): the bars go back and fill again, and `countUp()` changes the numbers with `requestAnimationFrame`. Off screen, the timer is cleared. The final numbers are already in the HTML.
+**How do the numbers in "What you get" move?** An `IntersectionObserver` tells us when the list is on screen. `playFacts()` then runs at once and every 3 seconds (`setInterval`, in the `loops` list of `home.js`): the bars go back and fill again, and `countUp()` changes the numbers with `requestAnimationFrame`. Off screen, the timer is cleared. The final numbers are already in the HTML.
 
-**Why is there a *Pause animation* button?** Motion that starts by itself and lasts more than 5 seconds must have a way to stop it (WCAG 2.2.2). With reduced motion nothing moves, so there is no button.
+**Why is there a *Pause animations* button?** Motion that starts by itself and lasts more than 5 seconds must have a way to stop it (WCAG 2.2.2). Either button stops every loop. With reduced motion nothing moves, so there is no button.
+
+**How does the headline word change?** `nextWord()` runs every 3 seconds. It fades the old word out, sets the next one from `WORDS` with `textContent`, and fades it in. `% WORDS.length` goes back to the first word after the last. The `h1` has a fixed `aria-label`, so screen readers hear one stable sentence.
 
 **What does *Copy link* do if the browser refuses?** `copyPublicLink()` catches the error, selects the link and says to copy it with Ctrl+C or Cmd+C.
 
 **Why do table cells have `data-label` and `role`?** On phones the CSS shows each row as a card: `data-label` gives the column name next to the value, and the roles keep it a table for screen readers.
 
 ## Likely live changes
+
+**Change the headline words:** the `WORDS` list in `public/js/home.js`. Each one must fit in "Never miss a ... again".
 
 **Change the main colour:** `--color-action` and `--color-action-dark` in `:root` of `public/css/style.css`. Every button and link uses them.
 
