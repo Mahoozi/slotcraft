@@ -888,6 +888,13 @@ main.home {
   margin: 0;
 }
 
+/* The line under the hero buttons. */
+.trusted {
+  margin: var(--space-6) 0 0;
+  font-weight: 600;
+  color: var(--color-on-dark);
+}
+
 /* Product drawings made of HTML and CSS ("mocks"): small, fake, and hidden from screen readers. */
 .mock {
   padding: var(--space-4);

@@ -234,7 +234,7 @@ If you need a change in a file the other person owns, ask them, or agree on it i
 
 SlotCraft looks like a real product site for tradespeople: full-width navy bands, white cards and one blue for actions. The memorable thing is the **ticket stub** in signal yellow, with the reference number: it is in the home hero, beside the login form, on the customer's confirmation and on the 404 page. Everything around it stays quiet.
 
-Drawings of the product are plain HTML and CSS with fake data (`aria-hidden`). The four photos on the home page are CC0 (public domain) and hosted in `public/images/`, with their sources in `CREDITS.txt`. There are no customer logos, no reviews and no invented numbers: every claim on the home page is true of the app.
+Drawings of the product are plain HTML and CSS with fake data (`aria-hidden`). The four photos on the home page are CC0 (public domain) and hosted in `public/images/`, with their sources in `CREDITS.txt`. There are no customer logos and no reviews, and the claims about features are true of the app. "Trusted by 200+ SOEN 287 students" in the hero is demo text, not a number the app measures.
 
 ### Tokens
 
