@@ -7,6 +7,7 @@ const store = require("../lib/store");
 const { checkServiceRequest, isRealDate } = require("../lib/validate");
 const { findSlotConflict, slotsFor } = require("../lib/booking");
 const { limitAttempts } = require("../lib/rate-limit");
+const notify = require("../lib/notify");
 
 const router = express.Router();
 
@@ -86,6 +87,8 @@ router.post("/:slug/requests", limitAttempts, function (req, res) {
   store.writeList("requests", requests);
 
   res.status(201).json({ reference: request.reference });
+  // After the answer, not awaited: a slow or failed email never changes it.
+  notify.requestReceived(owner, request);
 });
 
 module.exports = router;
