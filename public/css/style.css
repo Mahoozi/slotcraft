@@ -1720,6 +1720,12 @@ main.not-found {
 
 /* Phones: each table row becomes a small card, so nothing scrolls sideways. */
 @media (max-width: 47.99rem) {
+  /* Less space in the header, so it fits on the smallest phones (320 px). */
+  .header-inner,
+  .site-header nav ul {
+    gap: var(--space-2);
+  }
+
   /* Only the name fits in the header; "Signed in as" is still read out. */
   .signed-in-words {
     position: absolute;
