@@ -179,6 +179,18 @@ a:hover {
 }
 
 /* ---------- 3. Layout ---------- */
+/* Thin line above the header: this is a demo. It scrolls away. */
+.notice-bar {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-on-dark-muted);
+  background-color: var(--color-navy-raised);
+}
+
 /* Navy header that stays at the top while the page scrolls. */
 .site-header {
   position: sticky;
@@ -290,15 +302,49 @@ main.wide {
   max-width: 72rem;
 }
 
+/* The same navy footer on every page: one column on phones, three from 48rem. */
 .site-footer {
-  text-align: center;
-  color: var(--color-muted);
+  color: var(--color-on-dark-muted);
   font-size: var(--text-sm);
-  padding: var(--space-4);
+  background-color: var(--color-navy);
+}
+
+.footer-inner {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.site-footer h2 {
+  font-size: var(--text-md);
+  color: var(--color-on-dark);
+  margin: 0 0 var(--space-1);
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .site-footer p {
-  max-width: none;
+  margin: var(--space-2) 0;
+}
+
+.site-footer a {
+  display: inline-block;
+  line-height: var(--tap);
+  color: var(--color-link-on-dark);
+}
+
+.site-footer a:hover {
+  color: var(--color-on-dark);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--color-on-dark);
 }
 
 /* ---------- 4. Components ---------- */
@@ -727,6 +773,11 @@ th {
 
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
+  .footer-inner {
+    grid-template-columns: repeat(3, 1fr);
+    padding: var(--space-12) var(--space-4);
+  }
+
   .card {
     padding: var(--space-6);
   }
