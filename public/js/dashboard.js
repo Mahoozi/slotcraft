@@ -149,12 +149,20 @@ function buildRow(request) {
 
   const dateCell = addCell(row, "None");
   if (request.preferredDate !== "") {
-    // <time> keeps the exact date for machines; people read e.g. "Dec 4, 2026, 10 am–12 pm".
+    // <time> keeps the exact date for machines; people read e.g. "Dec 4, 2026".
     const time = document.createElement("time");
     time.dateTime = request.preferredDate;
-    time.textContent = formatDateAndSlot(request.preferredDate, request.preferredSlot, { dateStyle: "medium" });
+    time.textContent = formatDateAndSlot(request.preferredDate, "", { dateStyle: "medium" });
     dateCell.textContent = "";
     dateCell.appendChild(time);
+    // The slot on its own line (like the phone), so the table still fits on a laptop.
+    if (slotLabel(request.preferredSlot) !== "") {
+      const slot = document.createElement("small");
+      slot.className = "muted";
+      slot.textContent = slotLabel(request.preferredSlot);
+      dateCell.appendChild(document.createElement("br"));
+      dateCell.appendChild(slot);
+    }
   }
 
   const actionsCell = addCell(row, "");
