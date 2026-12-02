@@ -100,6 +100,7 @@ function customerRequest(preferredDate) {
     trade: "Plumbing",
     problem: "Kitchen sink drains very slowly.",
     preferredDate: preferredDate,
+    preferredSlot: "08:00-10:00",
   };
 }
 
