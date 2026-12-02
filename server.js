@@ -30,6 +30,15 @@ if (!sessionSecret) {
 }
 
 const app = express();
+app.disable("x-powered-by"); // don't advertise which framework we use
+
+// Basic browser protections on every response.
+app.use(function (req, res, next) {
+  res.set("X-Content-Type-Options", "nosniff"); // files are only used as the type we say
+  res.set("X-Frame-Options", "DENY"); // no other site can show our pages in a frame (clickjacking)
+  res.set("Referrer-Policy", "same-origin"); // our URLs are not sent to other sites
+  next();
+});
 
 // Turns the JSON the browser sends into req.body. Bodies over 20 kb are rejected.
 app.use(express.json({ limit: "20kb" }));
@@ -44,6 +53,7 @@ app.use(
     cookie: {
       httpOnly: true, // page scripts cannot read the cookie
       sameSite: "lax", // not sent with forms posted from other sites
+      secure: "auto", // over HTTPS the cookie is marked Secure (never sent over plain HTTP)
       maxAge: 2 * 60 * 60 * 1000, // 2 hours
     },
   })
@@ -84,11 +94,19 @@ app.use(function (req, res) {
 // It needs all 4 parameters so Express knows it handles errors.
 // eslint-disable-next-line no-unused-vars
 app.use(function (error, req, res, next) {
+  if (res.headersSent) {
+    return next(error); // too late to answer; Express closes the connection
+  }
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ errors: ["The data sent was not valid JSON."] });
   }
   if (error.type === "entity.too.large") {
     return res.status(413).json({ errors: ["The data sent was too large."] });
+  }
+  // Other mistakes in the request itself (e.g. a broken %-code in the address,
+  // an unsupported charset): the browser's fault, so 400, not 500.
+  if (error.status >= 400 && error.status < 500) {
+    return res.status(400).json({ errors: ["The request could not be read."] });
   }
   if (!isProduction) {
     console.error(error); // details stay on the developer's screen, never sent to the browser
