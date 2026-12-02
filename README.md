@@ -1,6 +1,6 @@
 # SlotCraft
 
-SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each business gets a public page, `/r/<its-name>`, where customers describe their problem without creating an account and get a reference number. The owner registers, logs in and manages every request on a private dashboard: search, filter, see totals by status, add, edit and delete.
+SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each business gets a public page, `/r/<its-name>`, where customers describe their problem, can book a free time slot, and get a reference number, without creating an account. The owner registers, logs in and manages every request on a private dashboard: search, filter, see totals by status, add, edit and delete.
 
 - **Course:** SOEN 287 (Web Programming), Fall 2026
 - **Team:** Yusuf Almahoozi (GitHub `Mahoozi`) and François Moubarak (Franko)
@@ -8,7 +8,7 @@ SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each
 ## Tech stack
 
 - **Browser:** HTML5, one CSS stylesheet (mobile first, CSS grid), plain JavaScript (DOM and `fetch`). No front-end framework and no build step.
-- **Server:** Node.js and Express, with `express-session` (login sessions), `bcryptjs` (password hashing) and `dotenv` (reads `.env`).
+- **Server:** Node.js and Express, with `express-session` (login sessions), `bcryptjs` (password hashing), `dotenv` (reads `.env`) and `nodemailer` (email notifications).
 - **Storage:** two JSON files in `data/`. No database.
 - **Tests:** Node's built-in test runner (`node:test`) and `fetch`. No test libraries.
 
@@ -17,6 +17,8 @@ SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each
 - **Public request page** for each business at `/r/<slug>` (for example `/r/rapid-plumbing`). No login. Each field is checked as soon as the customer leaves it, and a valid request gets an 8-character reference number.
 - **Owner accounts:** register and log in. Passwords are stored only as bcrypt hashes. Registering creates the business's public page address from its name.
 - **Dashboard (CRUD)** at `/dashboard`, login required: list, add (for example, a customer who phoned), edit (status and private notes included) and delete requests.
+- **Time slots, no double booking:** a request can ask for a date and one of four slots (8–10 am, 10 am–12 pm, 1–3 pm, 3–5 pm). Once a slot is booked for a business, the form shows it as "(booked)" and the server refuses it with 409, for customers and owners alike.
+- **Email notifications:** the customer gets a ticket email with their reference, the owner gets an alert for each new customer request, and the customer is told when the status, date or slot changes or the request is cancelled. With no mail server set, the emails are saved as text files in `data/outbox/`.
 - **Live search, filters and totals:** search by name, phone, email, problem or reference; filter by status and trade; counts per status. All of it updates without reloading the page.
 - **Each owner sees only their own requests.** Another owner's request answers "not found".
 - **Server-side validation** of every form, with clear messages.
@@ -62,6 +64,16 @@ npm run start:prod
 | `DATA_DIR` | no (default `data/`) | folder for the JSON files; the tests set it to a temporary folder |
 | `RATE_LIMIT_MAX` | no (default 10) | attempts allowed per IP address on login, register and the customer form, in each window |
 | `RATE_LIMIT_WINDOW_MS` | no (default 600000 = 10 minutes) | length of that window, in milliseconds |
+| `SMTP_HOST` | no | mail server for real emails; without it, emails are saved in `data/outbox/` |
+| `SMTP_PORT` | no (default 587) | mail server port |
+| `SMTP_USER`, `SMTP_PASS` | no | mail server login, if it needs one |
+| `MAIL_FROM` | no (default `SlotCraft <no-reply@slotcraft.test>`) | the sender shown on every email |
+
+### Emails
+
+You don't need a mail account. Without `SMTP_HOST`, every email is written to `data/outbox/` as a text file named `<time>-<reference>-<kind>.txt` (for example `...-6DD76FA6-ticket.txt`), with a `To:` line, a `Subject:` line, a blank line and the message. The kinds are `ticket` (to the customer), `owner-new` (to the owner), `update` and `cancelled` (to the customer).
+
+To see real emails arrive, use a test inbox such as [Mailtrap](https://mailtrap.io) or [Ethereal](https://ethereal.email): copy its SMTP host, port, user and password into `.env` (the lines are already in `.env.example`, commented out) and restart the server. A mail server that is down or refuses the email never changes what the customer or owner sees: the error is only logged (and not at all in production).
 
 ## Demo accounts
 
