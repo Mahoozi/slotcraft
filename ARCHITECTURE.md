@@ -1,6 +1,6 @@
 # SlotCraft architecture
 
-The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Changing anything in this document needs both of us to agree.
+The agreed structure, file owners and coding rules for SlotCraft. Read it before you create, move or change a file. Until Dec 1, 2026, changing anything in this document needed both of us to agree; since then Yousif maintains it (see section 5).
 
 - **Team:** Yousif (`Mahoozi`) and Franko (François Moubarak)
 - **Stack:** HTML, CSS and plain JavaScript in the browser; Node.js and Express on the server, with `express-session` and `bcryptjs`. Data is stored in JSON files, not a database. There is no front-end framework and no build step.
@@ -12,15 +12,17 @@ Owner column: **Y** = Yousif, **F** = Franko. **Shared (Y)** or **Shared (F)** m
 ```
 slotcraft/
 ├─ server.js              Y          app setup, page routes, API mounts, 404 + error handler
-├─ package.json           Y          scripts: start, start:prod, seed, test
+├─ package.json           Y          scripts: start, start:prod, seed, test; engines: Node >= 22
 ├─ .env.example           Y          every environment variable, with a safe example value
 ├─ .gitignore             Y
 ├─ README.md              Y
+├─ DEMO-GUIDE.md          Y          live demo steps and oral-defense questions (planned for F)
 ├─ ARCHITECTURE.md        Y          (section 6, design system: F)
 ├─ lib/                              server logic; only auth-check.js knows about req/res
 │  ├─ store.js            Y          the ONLY code that reads/writes data/*.json
 │  ├─ validate.js         Y          server-side checks for every form
-│  └─ auth-check.js       F          login guards for API routes and pages
+│  ├─ auth-check.js       F          login guards for API routes and pages
+│  └─ rate-limit.js       Y          attempts per IP on login, register and the customer form (429)
 ├─ routes/                           one Express router per URL area
 │  ├─ auth.js             F          /api/auth: register, login, logout, me
 │  ├─ public.js           Y          /api/public: customer side, no login
@@ -45,7 +47,11 @@ slotcraft/
 │  ├─ helpers.js          Y          starts the app on a free port with a temporary data folder
 │  ├─ public.test.js      Y
 │  ├─ requests.test.js    Y
-│  └─ auth.test.js        F
+│  ├─ auth.test.js        F
+│  ├─ registration.test.js Y         password and name length limits, slugs for symbol-only names
+│  ├─ edge-cases.test.js  Y          broken data files, wrong types, deleted users, start:prod
+│  ├─ security.test.js    Y          headers, cookie flags, unreadable requests, bcrypt limits
+│  └─ rate-limit.test.js  Y          429 after the limit, separate counters, window reset
 ├─ AI-USE.md, AI-LOG.md   team notes, edited only by us by hand
 └─ data/                  created at runtime, git-ignored, never committed
 ```
@@ -78,10 +84,11 @@ These can only change if both of us agree, in the same PR.
 
   | Status | Meaning |
   |---|---|
-  | 400 | bad input |
+  | 400 | bad input, or a request that could not be read (bad JSON, broken address, unsupported charset) |
   | 401 | not logged in |
   | 404 | not found, or not yours |
   | 413 | body too large |
+  | 429 | too many attempts (login, register, customer form); sent with `Retry-After` |
   | 500 | server error |
 
 **Browser side:**
@@ -141,7 +148,7 @@ const store = require("../lib/store");
 - No references to lectures, slides or course sections.
 
 ### Config
-- `process.env` is read only in `server.js` and `lib/store.js`.
+- `process.env` is read only in `server.js`, `lib/store.js` and `lib/rate-limit.js`.
 - Every variable is listed in `.env.example`.
 
 | Variable | Purpose |
@@ -150,6 +157,8 @@ const store = require("../lib/store");
 | `SESSION_SECRET` | signs the session cookie |
 | `NODE_ENV` | `production` turns on production mode |
 | `DATA_DIR` | optional; the tests set it to a temporary folder |
+| `RATE_LIMIT_MAX` | optional; attempts per IP and route in each window (default 10) |
+| `RATE_LIMIT_WINDOW_MS` | optional; window length in ms (default 600000 = 10 minutes) |
 
 ### Tests
 - Files go in `tests/*.test.js`, run with `npm test`.
@@ -194,6 +203,8 @@ Before every commit, `npm start` must work and the page you changed must work in
 
 If you need a change in a file the other person owns, ask them, or agree on it in your PR description before you make it.
 
+**From Dec 1, 2026, Yousif maintains every file in the repository**, including the ones marked F above. The table and the owner column in section 1 stay as a record of who built what: Franko's merged work remains his in the Git history.
+
 ## 6. Design system (owned by Franko)
 
 ### Direction: "service ticket"
@@ -204,7 +215,7 @@ Checked against "generic" looks: no cream background, no terracotta or copper, n
 
 ### Tokens
 
-All of these live in `:root` at the top of `style.css`. No hex colours anywhere else.
+All of these live in `:root` at the top of `style.css`. No hex colours anywhere else. `:root` also sets `color-scheme: light`, so form controls keep these colours when the system is in dark mode.
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
@@ -218,16 +229,17 @@ All of these live in `:root` at the top of `style.css`. No hex colours anywhere 
 | `--color-action-dark` | `#084536` | hover on action | |
 | `--color-signal` | `#F5C518` | reference stub, "New" tag edge ("signal yellow") | ink on it 9.6:1 |
 | `--color-danger` | `#B3261E` | delete button, errors | white on it 6.5:1 |
+| `--color-danger-dark` | `#8C1D17` | hover on danger | |
 | `--color-danger-tint` | `#FBE9E7` | error message background | |
 | `--color-success-tint` | `#D5EDE5` | success message background | |
 
-**Status tags** (text on tint, all above 6:1):
+**Status tags** (text on tint, all above 6:1). Each pair is a token, `--tag-<status>-text` and `--tag-<status>-bg`:
 
-| Status | Text | Background |
+| Status | `--tag-…-text` | `--tag-…-bg` |
 |---|---|---|
-| New | `--color-ink` | `#FCE7A2` |
+| New | `#1B2430` (same as ink) | `#FCE7A2` |
 | Contacted | `#1A4E8A` | `#DCE8F6` |
-| Scheduled | `--color-action` | `#D5EDE5` |
+| Scheduled | `#0B5D4B` (same as action) | `#D5EDE5` |
 | Completed | `#3F4954` | `#E4E7EA` |
 
 Colour is never the only signal: every tag also shows the status word.
@@ -243,12 +255,15 @@ Numbers (references, totals, dates) use `font-variant-numeric: tabular-nums` so 
 | `--text-lg` | `1.25rem` | h2 |
 | `--text-xl` | `1.75rem` | h1 (weight 700, line-height 1.2) |
 | `--text-ref` | `2rem` | the reference number on the stub |
+| `--text-hero` | `2.5rem` | the home page headline, from 48rem wide |
 
 Body text lines stay under about 70 characters (`max-width: 40rem` on text blocks).
 
 **Space** (multiples of 4 px): `--space-1: 0.25rem`, `--space-2: 0.5rem`, `--space-3: 0.75rem`, `--space-4: 1rem`, `--space-6: 1.5rem`, `--space-8: 2rem`, `--space-12: 3rem`.
 
 **Shape:** `--radius-control: 6px` (buttons, inputs, tags), `--radius-card: 10px` (cards, tickets). One shadow only, for tickets: `--shadow-ticket: 0 1px 0 var(--color-line)`.
+
+**Tap size:** `--tap: 2.75rem` (44 px), the minimum height of buttons, inputs and header links.
 
 ### Order of `style.css`
 1. tokens
@@ -266,7 +281,13 @@ Check this list before adding a new class.
 |---|---|
 | `.site-header`, `.header-inner`, `.brand` | ink band at the top, white text |
 | `.site-footer` | small muted line at the bottom |
-| `main`, `main.narrow`, `main.wide` | page widths: 40rem, 30rem (forms), 72rem (dashboard) |
+| `.skip-link` | "Skip to main content", off screen until a keyboard user tabs to it (signal yellow) |
+| `main`, `main.narrow`, `main.wide` | page widths: 48rem, 32rem (forms and the request page), 72rem (home and dashboard) |
+| `.header-wide` | header content as wide as `main.wide` |
+| `.lead`, `.muted` | larger intro text; quieter secondary text |
+| `.hero`, `.sample-ticket`, `.sample-ticket-top`, `.steps`, `.home-grid` | home page: headline beside an example ticket, the numbered "How it works" steps, the two sections |
+| `.dashboard`, `.dashboard-tools`, `.dashboard-list` | dashboard layout: tools and list, side by side from 64rem |
+| `.form-grid`, `.full-width` | editor fields, two per row from 48rem; `.full-width` spans the row |
 | `.card` | white box with a line border, for forms and home sections |
 | `.field`, `label`, `.hint`, `.field-error`, `.counter` | one form field: label, input, hint, error text, character counter |
 | `.button` | primary action, valve green, at least 44 px tall |
@@ -278,7 +299,7 @@ Check this list before adding a new class.
 | `.tag`, `.tag-new`, `.tag-contacted`, `.tag-scheduled`, `.tag-completed` | status tag |
 | `.ref-stub` | the reference number shown like a torn ticket stub (dashed top edge, signal-yellow left edge, big tabular digits) |
 | `.table-wrap`, `table` | dashboard table; scrolls inside its own box on phones |
-| `.totals` | the counts per status above the table |
+| `.totals`, `.total-number` | the counts per status above the table |
 | `.empty` | the "nothing here yet" box, with one action |
 | `[aria-busy="true"]` | button or list while waiting for the server |
 
@@ -286,22 +307,27 @@ Check this list before adding a new class.
 We hide things with the HTML `hidden` attribute, so CSS must **never** set `display` on `.message`, `#editor` or any element we toggle with `hidden`.
 
 ### Accessibility
-- Focus: `outline: 3px solid var(--color-ink); outline-offset: 2px;` on every link, button and input (white outline inside the dark header).
+- A skip link (`.skip-link`, "Skip to main content") is the first thing on every page and jumps to `<main id="main">`.
+- Focus: `outline: 3px solid var(--color-ink); outline-offset: 2px;` on every link, button and input with `:focus-visible` (white outline inside the dark header).
+- Focus follows the action: after sending, saving or deleting, it moves to the message box or the thank-you heading (they have `tabindex="-1"`), and *Cancel* in the editor returns it to the button that opened it (or *Add a request*).
 - Tap targets of at least 44 px.
 - Every input has a `<label for>`.
 - Colour is never the only signal (tags show the word).
-- Motion: only one, the reference stub fading in after a customer sends a request. It is turned off under `prefers-reduced-motion: reduce`.
+- Long names wrap (`overflow-wrap`) instead of widening the page, checked with a 60-character name at 360 px.
+- Motion: only two, the reference stub fading in after a customer sends a request and the busy spinner on a waiting button. Both are turned off under `prefers-reduced-motion: reduce`.
 
 ### Responsive
-- Mobile-first: phone rules first, wider layouts in `@media (min-width: 48rem)`.
+- Mobile-first: phone rules first, wider layouts in `@media (min-width: 48rem)` (home side by side, two editor fields per row, totals in one row).
+- `@media (min-width: 64rem)`: the dashboard becomes a 12-column grid, tools in 4 columns and the list in 8.
 - Nothing may overflow at 360 px wide.
 - The dashboard table scrolls inside `.table-wrap`.
 
 ### Canonical header and footer
 
-Every page copies this exactly. Only the `<nav>` links change per page.
+Every page copies this exactly. Only the `<nav>` links change per page. The skip link comes first in `<body>`, and `<main>` always has `id="main"`.
 
 ```html
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="/">SlotCraft</a>

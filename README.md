@@ -1,9 +1,207 @@
 # SlotCraft
 
-An online receptionist for small plumbing and HVAC businesses. Customers describe their problem on the business's public page (no account needed). The owner logs in and manages every request on a private dashboard.
+SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each business gets a public page, `/r/<its-name>`, where customers describe their problem without creating an account and get a reference number. The owner registers, logs in and manages every request on a private dashboard: search, filter, see totals by status, add, edit and delete.
 
-SOEN 287, Fall 2026.
+- **Course:** SOEN 287 (Web Programming), Fall 2026
+- **Team:** Yusuf Almahoozi (GitHub `Mahoozi`) and François Moubarak (Franko)
 
-**Team:** Yusuf Almahoozi and Francois Moubarak
+## Tech stack
 
-**Tech stack:** HTML, CSS, JavaScript, Node.js + Express, JSON files (no database).
+- **Browser:** HTML5, one CSS stylesheet (mobile first, CSS grid), plain JavaScript (DOM and `fetch`). No front-end framework and no build step.
+- **Server:** Node.js and Express, with `express-session` (login sessions), `bcryptjs` (password hashing) and `dotenv` (reads `.env`).
+- **Storage:** two JSON files in `data/`. No database.
+- **Tests:** Node's built-in test runner (`node:test`) and `fetch`. No test libraries.
+
+## Features
+
+- **Public request page** for each business at `/r/<slug>` (for example `/r/rapid-plumbing`). No login. Each field is checked as soon as the customer leaves it, and a valid request gets an 8-character reference number.
+- **Owner accounts:** register and log in. Passwords are stored only as bcrypt hashes. Registering creates the business's public page address from its name.
+- **Dashboard (CRUD)** at `/dashboard`, login required: list, add (for example, a customer who phoned), edit (status and private notes included) and delete requests.
+- **Live search, filters and totals:** search by name, phone, email, problem or reference; filter by status and trade; counts per status. All of it updates without reloading the page.
+- **Each owner sees only their own requests.** Another owner's request answers "not found".
+- **Server-side validation** of every form, with clear messages.
+- **Rate limits:** login, register and the customer form allow 10 attempts per 10 minutes per IP address, which slows down password guessing and spam.
+- **Graceful errors:** JSON error lists for the API, a friendly 404 page, a message when the server can't be reached. Bad input never crashes the server.
+- **"Service ticket" design**, responsive from 360 px phones to wide screens.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+cp .env.example .env      # Windows: copy .env.example .env
+```
+
+Open `.env` and set `SESSION_SECRET` to any long random string. Then:
+
+```bash
+npm run seed              # FAKE demo data (replaces data/users.json and data/requests.json)
+npm start                 # open http://localhost:3000
+```
+
+Run the tests (they start their own server on a free port with a temporary data folder, so they never touch `data/`):
+
+```bash
+npm test
+```
+
+Production-style run (no error details in the console; refuses to start without `SESSION_SECRET`):
+
+```bash
+npm run start:prod
+```
+
+### Environment variables (`.env`)
+
+| Variable | Needed | Purpose |
+|---|---|---|
+| `PORT` | no (default 3000) | port the server listens on |
+| `SESSION_SECRET` | yes in production | signs the session cookie |
+| `NODE_ENV` | no | `production` does the same as `npm run start:prod` |
+| `DATA_DIR` | no (default `data/`) | folder for the JSON files; the tests set it to a temporary folder |
+| `RATE_LIMIT_MAX` | no (default 10) | attempts allowed per IP address on login, register and the customer form, in each window |
+| `RATE_LIMIT_WINDOW_MS` | no (default 600000 = 10 minutes) | length of that window, in milliseconds |
+
+## Demo accounts
+
+Created by `npm run seed`. **All the data is fake.**
+
+| Email | Password | Business | Public page |
+|---|---|---|---|
+| `owner@rapid.test` | `demo12345` | Rapid Plumbing (4 requests) | `/r/rapid-plumbing` |
+| `owner@nord.test` | `demo12345` | Nord Heating (2 requests) | `/r/nord-heating` |
+
+**Demo tip:** the rate limit counts every attempt, right or wrong. After 10 logins in 10 minutes from the same computer, even the right password gets "Too many attempts. Try again in a few minutes." Wait for the window to end, or stop the server and start it again (the counters are kept in memory), for example with `RATE_LIMIT_MAX=100` in `.env`.
+
+## Folder map
+
+```
+slotcraft/
+├─ server.js            app setup, page routes, API mounts, 404 and error handler
+├─ package.json         scripts: start, start:prod, seed, test; needs Node 22 or newer (engines)
+├─ .env.example         every environment variable, with a safe example value
+├─ lib/
+│  ├─ store.js          the only code that reads and writes data/*.json
+│  ├─ validate.js       server-side checks for every form
+│  ├─ auth-check.js     login guards for API routes (401) and pages (redirect)
+│  └─ rate-limit.js     attempts per IP address on login, register and the customer form (429)
+├─ routes/
+│  ├─ auth.js           /api/auth: register, login, logout, me
+│  ├─ public.js         /api/public: the customer side, no login
+│  └─ requests.js       /api/requests: the owner's CRUD, login required
+├─ pages/               HTML sent by a route
+│  ├─ dashboard.html    login required
+│  ├─ request.html      the public page for every business (/r/:slug)
+│  └─ 404.html
+├─ public/              sent as is
+│  ├─ index.html        home page
+│  ├─ login.html, register.html
+│  ├─ css/style.css     the only stylesheet; design tokens at the top
+│  └─ js/               common.js (shared helpers) + one script per page
+├─ scripts/seed.js      fake demo data (npm run seed)
+├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit (*.test.js)
+└─ data/                users.json, requests.json (created at runtime, not in Git)
+```
+
+`ARCHITECTURE.md` has the full structure, the coding rules and the design system.
+
+## Data model
+
+`data/users.json` is an array of owners:
+
+```json
+{
+  "id": "a random UUID",
+  "name": "Maya Fake",
+  "email": "owner@rapid.test",
+  "businessName": "Rapid Plumbing",
+  "slug": "rapid-plumbing",
+  "passwordHash": "$2a$10$...",
+  "createdAt": "2026-12-01T15:00:00.000Z"
+}
+```
+
+`data/requests.json` is an array of service requests:
+
+```json
+{
+  "id": "a random UUID",
+  "ownerId": "the id of the owner it belongs to",
+  "reference": "6DD76FA6",
+  "customerName": "Sam Example",
+  "email": "sam@example.com",
+  "phone": "514-555-0101",
+  "trade": "Plumbing",
+  "problem": "Kitchen sink drains very slowly and smells bad.",
+  "preferredDate": "2026-12-03",
+  "status": "New",
+  "notes": "",
+  "createdAt": "2026-12-01T15:00:00.000Z",
+  "updatedAt": "2026-12-01T15:00:00.000Z"
+}
+```
+
+- `trade` is one of `Plumbing`, `HVAC`, `Not sure`.
+- `status` is one of `New`, `Contacted`, `Scheduled`, `Completed`.
+- `preferredDate` is `YYYY-MM-DD` or `""` (optional).
+- `reference` is the first 8 characters of the id, in capitals.
+- `notes` are private: only the owner sees them.
+
+## API
+
+Every answer is JSON. An error is `{ "errors": ["message", ...] }`.
+
+| Method | Route | Login | Purpose | Main status codes |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | no | Create an owner account, and log in | 201, 400, 409 (email taken), 429 |
+| POST | `/api/auth/login` | no | Log in | 200, 400, 401, 429 |
+| POST | `/api/auth/logout` | no | Log out (ends the session) | 200 |
+| GET | `/api/auth/me` | yes | The logged-in owner's name, email, business and slug | 200, 401 |
+| GET | `/api/public/:slug` | no | The business name for the public page | 200, 404 |
+| POST | `/api/public/:slug/requests` | no | A customer sends a request; answers with its reference | 201, 400, 404, 429 |
+| GET | `/api/requests` | yes | My requests, newest first | 200, 401 |
+| POST | `/api/requests` | yes | Add a request | 201, 400, 401 |
+| PUT | `/api/requests/:id` | yes | Edit one of my requests | 200, 400, 401, 404 |
+| DELETE | `/api/requests/:id` | yes | Delete one of my requests | 200, 401, 404 |
+
+429 means too many attempts: `{ "errors": ["Too many attempts. Try again in a few minutes."] }`, with a `Retry-After` header giving the seconds left. Any API route can also answer 400 ("The data sent was not valid JSON.", or "The request could not be read." for a broken address or an unsupported charset), 413 (the body is over 20 kb) or 500 (server error). An unknown `/api/...` path answers 404 `{ "errors": ["Not found."] }`.
+
+**Pages:** `/` (home), `/login.html`, `/register.html`, `/r/:slug` (public request page), `/dashboard` (logged out, or the account no longer exists: redirected to `/login.html`). Any other address shows the 404 page.
+
+## Security notes
+
+- **Passwords:** hashed with bcrypt (cost 10, random salt) in `routes/auth.js`. Only the hash is stored, and it is never sent to the browser. Passwords are limited to 72 bytes, the most bcrypt reads (an accented letter or emoji takes 2 to 4 bytes). A wrong password and an unknown email get the same message, and an unknown email is still checked against a dummy hash so it takes as long: neither the message nor the response time tells who has an account.
+- **Sessions:** `express-session` keeps the user id on the server; the browser only gets a random session id. The id is replaced at login and registration (`req.session.regenerate`) against session fixation, and destroyed at logout. A session whose account no longer exists gets 401 (or the login page) and is destroyed.
+- **Cookie:** `httpOnly` (page scripts can't read it), `sameSite: "lax"` (not sent with forms posted from other sites), `secure: "auto"` (marked Secure when the site is served over HTTPS), expires after 2 hours.
+- **Rate limits** (`lib/rate-limit.js`): login, register and the customer form allow `RATE_LIMIT_MAX` attempts (default 10) per IP address and route in each `RATE_LIMIT_WINDOW_MS` window (default 10 minutes). Over the limit: 429 with `Retry-After`. The counters are in memory, so a restart clears them.
+- **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (no other site can show our pages in a frame, against clickjacking), `Referrer-Policy: same-origin`. `X-Powered-By` is turned off so the framework isn't advertised.
+- **Isolation:** the owner id always comes from the session, never from the browser. Each lookup matches the request id **and** the owner id (`findMyRequestIndex` in `routes/requests.js`), so another owner's request answers 404, not 403, which would confirm that it exists. Customers can't set a status or an owner: the owner comes from the page address and the status always starts as `New`.
+- **XSS:** user text is always shown with `textContent`, never `innerHTML`. A name like `<script>alert("XSS")</script>` shows as plain text.
+- **Input:** every form is checked again on the server (`lib/validate.js`): lengths, email and phone patterns, text only (a number or list gives 400), trades and statuses from a fixed list, real calendar dates, no past dates for customers (the server accepts its own "yesterday", because a customer in another time zone can still be on that day).
+- **Body limit:** request bodies over 20 kb are refused with 413.
+- **Error handler** (`server.js`): bad JSON gives 400, too large gives 413, any other mistake in the request itself gives 400 "The request could not be read.", anything else gives a generic 500 message. Error details are printed on the server only, and not at all in production.
+- **Secrets:** `SESSION_SECRET` lives only in `.env`, which is git-ignored, like `data/`. `npm run start:prod` refuses to start without it.
+- **Safe writes:** `lib/store.js` writes a temporary file, flushes it to disk (`fsync`) and then renames it, so a crash or power cut mid-write never leaves half a file. A broken data file gives a 500 instead of being overwritten with an empty list.
+
+## Design
+
+The design direction is a **"service ticket"**: each request looks like a tradesperson's work order. The reference number is printed like a ticket stub (signal-yellow edge, big tabular digits) and each status is a coloured tag that also shows the word, so colour is never the only signal. Everything else stays quiet: one system font, plenty of space, 44 px tap targets.
+
+- **Tokens:** every colour, font size, space and radius is a CSS variable in `:root` at the top of `public/css/style.css`. No hex colours anywhere else.
+- **Responsive:** mobile first. Phone rules come first, `@media (min-width: 48rem)` adds wider layouts (home page side by side, two fields per row in the dashboard editor), and `@media (min-width: 64rem)` switches the dashboard to a 12-column grid with the tools (4 columns) beside the table (8 columns). On phones the table scrolls inside its own box. Checked at 360, 390, 768 and 1280 px.
+- **Accessibility:** a "Skip to main content" link on every page, a `<label>` for every input, field errors linked with `aria-describedby` and `aria-invalid`, message boxes with `role="alert"`, a visible focus outline everywhere, focus moved to the message or the thank-you heading after sending, saving or deleting (and back to the opening button on *Cancel*), long names that wrap instead of widening the page, and the two animations (the busy spinner and the reference stub fading in) turned off under `prefers-reduced-motion: reduce`.
+
+`ARCHITECTURE.md` section 6 has the full design system.
+
+## Tests
+
+`npm test` runs 52 tests with Node's test runner. Each test file starts the real server on a free port with a temporary data folder, sends real HTTP requests, and deletes the folder at the end. The rate limit is set high for every file except `rate-limit.test.js`.
+
+- **`tests/auth.test.js`** (11): register (201, public info only, cookie), bcrypt hash stored and no plain password, empty registration (400), duplicate email even in capitals (409), different slugs for the same business name, same 401 for a wrong password and an unknown email, empty login (400), `me` logged out (401), a new session id at login, the old cookie dead after logout, `/dashboard` redirects to login when logged out (302) and loads when logged in (200).
+- **`tests/registration.test.js`** (3): a 7-character password is rejected and 8 accepted, a 61-character name is rejected and 60 accepted, a business name of only symbols gets the slug `business`, then `business-2`.
+- **`tests/public.test.js`** (11): business name for a slug, `/r/<slug>` page served, unknown slug (404), empty request (400 with 5 errors), valid request (201 and an 8-character reference), customer can't set status or owner, a date that doesn't exist, a past date, bad JSON (400), body over 20 kb (413), unknown API path (JSON 404) and unknown page (404 page).
+- **`tests/requests.test.js`** (7): every route needs a login (401), full create, read, update, delete, the owner comes from the session, owner B can't see, edit or delete owner A's request (404), unknown id (404), a status not in the list (400), the owner may log a past date.
+- **`tests/edge-cases.test.js`** (8): a broken `requests.json` (not JSON, or not an array) gives 500 and the file is kept, numbers, lists and objects instead of text (400 on every form), a body that is a list, number or text (400), PUT ignores `id`, `ownerId`, `reference` and `createdAt`, a session whose user was removed (401), `start:prod` without `SESSION_SECRET` exits with an error.
+- **`tests/security.test.js`** (8): security headers and no `X-Powered-By`, cookie `HttpOnly` and `SameSite=Lax` (not `Secure` over plain HTTP), a broken %-code or an unsupported charset (400), an unknown email still runs the password check, an account with no hash (401), a password over 72 bytes, a customer may pick the server's yesterday but not earlier.
+- **`tests/rate-limit.test.js`** (4, with a limit of 3): the 4th quick login gives 429 with the message, register and the customer form have their own counters, GET routes and `/api/requests` are never limited, attempts work again after the window.
