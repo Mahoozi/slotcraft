@@ -114,6 +114,7 @@ slotcraft/
 │  ├─ login.html, register.html
 │  ├─ css/style.css     the only stylesheet; design tokens at the top
 │  ├─ fonts/            the Inter font (woff2) and its licence, OFL.txt
+│  ├─ images/           home page photos (CC0) and their sources, CREDITS.txt
 │  └─ js/               common.js (shared helpers) + one script per page (home.js is motion only)
 ├─ scripts/seed.js      fake demo data (npm run seed)
 ├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit,
@@ -224,6 +225,7 @@ Full-width navy bands, white cards, one blue for actions, and one memorable thin
 
 - **Tokens:** every colour, font size, space, radius and shadow is a CSS variable in `:root` at the top of `public/css/style.css`. No hex colours anywhere else.
 - **Font:** [Inter](https://rsms.me/inter/), under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`). We host the file ourselves, so no request goes to another site.
+- **Photos:** four CC0 (public domain) photos from rawpixel.com, hosted in `public/images/`. Sources are in `CREDITS.txt`.
 - **Responsive:** mobile first, with wider layouts at 48rem and 64rem. On phones each dashboard row is a card; from 48rem it is a table. Checked at 360, 390, 768 and 1280 px.
 - **Accessibility:** a "Skip to main content" link on every page, a `<label>` for every input, field errors linked with `aria-describedby` and `aria-invalid`, message boxes with `role="alert"`, a visible focus outline everywhere (white on navy), focus moved to the message or the thank-you heading after sending, saving or deleting (and back to the opening button on *Cancel*), long names that wrap instead of widening the page, and all motion turned off under `prefers-reduced-motion: reduce`.
 

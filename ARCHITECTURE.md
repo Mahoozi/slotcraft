@@ -40,6 +40,7 @@ slotcraft/
 │  ├─ register.html       Y
 │  ├─ css/style.css       F          the ONLY stylesheet; design tokens at the top
 │  ├─ fonts/              F          inter-latin.woff2 and its licence, OFL.txt
+│  ├─ images/             F          the home page photos and their sources, CREDITS.txt
 │  └─ js/
 │     ├─ common.js        Shared (F) helpers every page with a form loads first
 │     ├─ home.js          F          the home page's small motion; the page works without it
@@ -233,7 +234,7 @@ If you need a change in a file the other person owns, ask them, or agree on it i
 
 SlotCraft looks like a real product site for tradespeople: full-width navy bands, white cards and one blue for actions. The memorable thing is the **ticket stub** in signal yellow, with the reference number: it is in the home hero, beside the login form, on the customer's confirmation and on the 404 page. Everything around it stays quiet.
 
-Drawings of the product are plain HTML and CSS with fake data (`aria-hidden`). There are no photos, no customer logos, no reviews and no invented numbers: every claim on the home page is true of the app.
+Drawings of the product are plain HTML and CSS with fake data (`aria-hidden`). The four photos on the home page are CC0 (public domain) and hosted in `public/images/`, with their sources in `CREDITS.txt`. There are no customer logos, no reviews and no invented numbers: every claim on the home page is true of the app.
 
 ### Tokens
 
@@ -320,6 +321,7 @@ Check this list before adding a new class.
 | `.eyebrow`, `.lead`, `.section-title`, `.muted` | text styles |
 | `.hero`, `.hero-art`, `.hero-stub` | home hero, its drawing, and the yellow ticket (also on login, register and 404) |
 | `.mock`, `.mock-…` | product drawings in HTML and CSS |
+| `.photo` | a CC0 photo, cropped to 3:2 (`.hero-photo` is 2:1, under the dashboard drawing) |
 | `.icon` | inline SVG line icon, in the colour of the text |
 | `.trade-strip`, `.pills`, `.feature`, `.feature-flip`, `.facts`, `.timeline`, `.trade-cards`, `.cta` | the home page sections, top to bottom |
 | `.reveal`, `.shown` | added by `home.js`: a drawing slides up when it comes into view |

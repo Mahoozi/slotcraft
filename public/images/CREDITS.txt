@@ -1,0 +1,13 @@
+Photos on the home page
+All four are CC0 1.0 (public domain): free to use, no permission or credit needed.
+https://creativecommons.org/publicdomain/zero/1.0/
+Found with openverse.org, which lists the licence of each photo. Source: rawpixel.com.
+
+wrenches.webp        "Plumbing bathroom"
+  https://www.rawpixel.com/image/5904346/photo-image-public-domain-kitchen-free
+copper-pipes.webp    "Water valve"
+  https://www.rawpixel.com/image/6041215/water-valve-free-public-domain-cc0-photo
+heating-gauges.webp  "Thermostat"
+  https://www.rawpixel.com/image/5904122/thermostat-free-public-domain-cc0-photo
+wall-tap.webp        "Hot & Cold"
+  https://www.rawpixel.com/image/3305350/free-photo-image-plumbing-faucet-brick

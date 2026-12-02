@@ -946,6 +946,27 @@ main.home {
   margin: 0;
 }
 
+/* Photos (public/images, credits in CREDITS.txt): all cropped to the same shape. */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+
+/* The dashboard drawing covers the bottom of the photo. */
+.hero-photo {
+  aspect-ratio: 2 / 1;
+  border-radius: var(--radius-card);
+}
+
+.hero-photo + .mock {
+  position: relative;
+  margin: calc(-1 * var(--space-16)) var(--space-4) 0;
+}
+
 .hero-stub {
   position: relative;
   width: fit-content;
@@ -1252,11 +1273,8 @@ main.home {
   margin: 0;
 }
 
-.trade-cards .icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: var(--space-3);
-  color: var(--color-action);
+.trade-cards .photo {
+  margin-bottom: var(--space-4);
 }
 
 .cta {
