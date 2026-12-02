@@ -240,9 +240,12 @@ function startEdit(id) {
 function closeEditor() {
   document.getElementById("editor").hidden = true;
   editingId = null;
-  // Focus was inside the form we just hid: put it back where the owner was.
-  if (editorOpener !== null && editorOpener.isConnected) {
+  // Focus was inside the form we just hid: put it back on the button that opened it.
+  // Safari does not focus a clicked button, so then "Add a request" gets the focus.
+  if (editorOpener !== null && editorOpener.isConnected && editorOpener !== document.body) {
     editorOpener.focus();
+  } else {
+    document.getElementById("add-button").focus();
   }
   editorOpener = null;
 }
