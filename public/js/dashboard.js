@@ -133,11 +133,14 @@ function updateTotals() {
 }
 
 // Adds a <td> with this text to the row and returns it.
+// label is the column name: on phones the CSS shows it next to the value.
 // textContent (never innerHTML): a customer could type <script> as their name,
 // and it must show up as plain text, never run.
-function addCell(row, text) {
+function addCell(row, text, label) {
   const cell = document.createElement("td");
   cell.textContent = text;
+  cell.setAttribute("data-label", label);
+  cell.setAttribute("role", "cell"); // stays a table for screen readers when shown as cards
   row.appendChild(cell);
   return cell;
 }
@@ -145,25 +148,26 @@ function addCell(row, text) {
 // Builds one table row (<tr>) for a request.
 function buildRow(request) {
   const row = document.createElement("tr");
+  row.setAttribute("role", "row");
 
-  addCell(row, request.reference);
+  addCell(row, request.reference, "Ref");
 
-  const customerCell = addCell(row, request.customerName);
+  const customerCell = addCell(row, request.customerName, "Customer");
   const phone = document.createElement("small");
   phone.className = "muted";
   phone.textContent = request.phone;
   customerCell.appendChild(document.createElement("br"));
   customerCell.appendChild(phone);
 
-  addCell(row, request.trade);
+  addCell(row, request.trade, "Trade");
 
-  const statusCell = addCell(row, "");
+  const statusCell = addCell(row, "", "Status");
   const badge = document.createElement("span");
   badge.className = "tag tag-" + request.status.toLowerCase(); // e.g. "tag tag-new"
   badge.textContent = request.status;
   statusCell.appendChild(badge);
 
-  const dateCell = addCell(row, "None");
+  const dateCell = addCell(row, "None", "Date and time");
   if (request.preferredDate !== "") {
     // <time> keeps the exact date for machines; people read e.g. "Dec 4, 2026".
     const time = document.createElement("time");
@@ -181,7 +185,7 @@ function buildRow(request) {
     }
   }
 
-  const actionsCell = addCell(row, "");
+  const actionsCell = addCell(row, "", "Actions");
   actionsCell.appendChild(
     makeButton("Edit", "button-small button-secondary", "Edit request " + request.reference, function () {
       startEdit(request.id);

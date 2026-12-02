@@ -87,18 +87,18 @@
         <p id="shown-count" class="muted" aria-live="polite">Loading…</p>
 
         <div class="table-wrap">
-          <table aria-labelledby="list-heading">
-            <thead>
-              <tr>
-                <th scope="col">Ref</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Trade</th>
-                <th scope="col">Status</th>
-                <th scope="col">Date and time</th>
-                <th scope="col">Actions</th>
+          <table role="table" aria-labelledby="list-heading">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Ref</th>
+                <th scope="col" role="columnheader">Customer</th>
+                <th scope="col" role="columnheader">Trade</th>
+                <th scope="col" role="columnheader">Status</th>
+                <th scope="col" role="columnheader">Date and time</th>
+                <th scope="col" role="columnheader">Actions</th>
               </tr>
             </thead>
-            <tbody id="request-rows"></tbody>
+            <tbody id="request-rows" role="rowgroup"></tbody>
           </table>
         </div>
         <p id="empty-message" class="empty" hidden>No requests yet. Share your public page link with your customers.</p>

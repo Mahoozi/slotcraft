@@ -1371,11 +1371,6 @@ main.request-page {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  /* Mouse users get a slightly smaller row button; phones keep 44 px. */
-  .button-small {
-    min-height: 2.25rem;
-  }
-
   .mock-tiles {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1474,6 +1469,11 @@ main.request-page {
     order: -1;
   }
 
+  /* Laptops get a slightly smaller row button; phones and tablets keep 44 px. */
+  .button-small {
+    min-height: 2.25rem;
+  }
+
   /* Toolbar: search, the two filters and the add button in one row. */
   .dashboard-tools {
     display: grid;
@@ -1492,6 +1492,50 @@ main.request-page {
   }
 }
 
+/* Phones: each table row becomes a small card, so nothing scrolls sideways. */
+@media (max-width: 47.99rem) {
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+  }
+
+  /* The column names are next to each value instead; screen readers still get the real ones. */
+  .table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-wrap tr {
+    margin-bottom: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .table-wrap td {
+    position: relative;
+    padding: var(--space-1) 0 var(--space-1) 8rem;
+    border: none;
+    white-space: normal;
+    overflow-wrap: anywhere; /* a very long name breaks instead of widening the card */
+  }
+
+  .table-wrap td::before {
+    content: attr(data-label);
+    content: attr(data-label) / ""; /* newer browsers: not read out twice */
+    position: absolute;
+    left: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+}
+
 /* With room for a real table, its head stays visible while a long list scrolls. */
 @media (min-width: 48rem) {
   .table-wrap {
@@ -1503,6 +1547,15 @@ main.request-page {
   .table-wrap th,
   .table-wrap td {
     padding: var(--space-3) var(--space-2);
+  }
+
+  /* A long name goes on two lines; the phone number stays on one. */
+  .table-wrap td:nth-child(2) {
+    white-space: normal;
+  }
+
+  .table-wrap td small {
+    white-space: nowrap;
   }
 
   .table-wrap th {
