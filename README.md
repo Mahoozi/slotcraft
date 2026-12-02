@@ -65,15 +65,15 @@ npm run start:prod
 | `RATE_LIMIT_MAX` | no (default 10) | attempts allowed per IP address on login, register and the customer form, in each window |
 | `RATE_LIMIT_WINDOW_MS` | no (default 600000 = 10 minutes) | length of that window, in milliseconds |
 | `SMTP_HOST` | no | mail server for real emails; without it, emails are saved in `data/outbox/` |
-| `SMTP_PORT` | no (default 587) | mail server port |
+| `SMTP_PORT` | no (default 587) | mail server port (587 upgrades to TLS with STARTTLS; 465 uses TLS from the start) |
 | `SMTP_USER`, `SMTP_PASS` | no | mail server login, if it needs one |
 | `MAIL_FROM` | no (default `SlotCraft <no-reply@slotcraft.test>`) | the sender shown on every email |
 
 ### Emails
 
-You don't need a mail account. Without `SMTP_HOST`, every email is written to `data/outbox/` as a text file named `<time>-<reference>-<kind>.txt` (for example `...-6DD76FA6-ticket.txt`), with a `To:` line, a `Subject:` line, a blank line and the message. The kinds are `ticket` (to the customer), `owner-new` (to the owner), `update` and `cancelled` (to the customer).
+You don't need a mail account. Without `SMTP_HOST`, every email is written to `data/outbox/` as a text file named `<ISO time>-<reference>-<kind>.txt`, with `-` instead of `:` in the time (for example `2026-12-02T15-04-05.123Z-6DD76FA6-ticket.txt`), with a `To:` line, a `Subject:` line, a blank line and the message. The kinds are `ticket` (to the customer), `owner-new` (to the owner), `update` and `cancelled` (to the customer).
 
-To see real emails arrive, use a test inbox such as [Mailtrap](https://mailtrap.io) or [Ethereal](https://ethereal.email): copy its SMTP host, port, user and password into `.env` (the lines are already in `.env.example`, commented out) and restart the server. A mail server that is down or refuses the email never changes what the customer or owner sees: the error is only logged (and not at all in production).
+To see real emails arrive, use a test inbox such as [Mailtrap](https://mailtrap.io) or [Ethereal](https://ethereal.email): copy its SMTP host, port, user and password into `.env` (the lines are already in `.env.example`, commented out) and restart the server. A mail server that is down or refuses the email never changes what the customer or owner sees: the error is only logged as "Email not sent: …" (and not at all in production), and that email is lost: there is no retry.
 
 ## Demo accounts
 
@@ -211,6 +211,12 @@ The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:0
 - **Secrets:** `SESSION_SECRET` lives only in `.env`, which is git-ignored, like `data/`. `npm run start:prod` refuses to start without it.
 - **Safe writes:** `lib/store.js` writes a temporary file, flushes it to disk (`fsync`) and then renames it, so a crash or power cut mid-write never leaves half a file. A broken data file gives a 500 instead of being overwritten with an empty list.
 
+## Limitations
+
+- **Dashboard link in the owner's email:** the new-request alert says "Open your dashboard to manage it: /dashboard". The link is relative, because the server doesn't know its public address, so mail apps don't make it clickable.
+- **No retry for emails:** an email that fails (mail server down) is logged and dropped.
+- **One server only:** the rate-limit counters are in memory, and the double-booking check relies on one Node process handling one request at a time. Several servers would need a shared store or a database lock.
+
 ## Design
 
 The design direction is a **"service ticket"**: each request looks like a tradesperson's work order. The reference number is printed like a ticket stub (signal-yellow edge, big tabular digits) and each status is a coloured tag that also shows the word, so colour is never the only signal. Everything else stays quiet: one system font, plenty of space, 44 px tap targets.
@@ -223,7 +229,7 @@ The design direction is a **"service ticket"**: each request looks like a trades
 
 ## Tests
 
-`npm test` runs every `tests/*.test.js` file with Node's test runner. Each test file starts the real server on a free port with a temporary data folder, sends real HTTP requests, and deletes the folder at the end. The rate limit is set high for every file except `rate-limit.test.js`. No test sends a real email: without `SMTP_HOST`, emails go to the temporary folder's `outbox/`.
+`npm test` runs 82 tests with Node's test runner. Each test file starts the real server on a free port with a temporary data folder, sends real HTTP requests, and deletes the folder at the end. The rate limit is set high for every file except `rate-limit.test.js`. No test sends a real email: without `SMTP_HOST`, emails go to the temporary folder's `outbox/`.
 
 - **`tests/auth.test.js`** (11): register (201, public info only, cookie), bcrypt hash stored and no plain password, empty registration (400), duplicate email even in capitals (409), different slugs for the same business name, same 401 for a wrong password and an unknown email, empty login (400), `me` logged out (401), a new session id at login, the old cookie dead after logout, `/dashboard` redirects to login when logged out (302) and loads when logged in (200).
 - **`tests/registration.test.js`** (3): a 7-character password is rejected and 8 accepted, a 61-character name is rejected and 60 accepted, a business name of only symbols gets the slug `business`, then `business-2`.
@@ -232,6 +238,6 @@ The design direction is a **"service ticket"**: each request looks like a trades
 - **`tests/edge-cases.test.js`** (8): a broken `requests.json` (not JSON, or not an array) gives 500 and the file is kept, numbers, lists and objects instead of text (400 on every form), a body that is a list, number or text (400), PUT ignores `id`, `ownerId`, `reference` and `createdAt`, a session whose user was removed (401), `start:prod` without `SESSION_SECRET` exits with an error.
 - **`tests/security.test.js`** (8): security headers and no `X-Powered-By`, cookie `HttpOnly` and `SameSite=Lax` (not `Secure` over plain HTTP), a broken %-code or an unsupported charset (400), an unknown email still runs the password check, an account with no hash (401), a password over 72 bytes, a customer may pick the server's yesterday but not earlier.
 - **`tests/rate-limit.test.js`** (4, with a limit of 3): the 4th quick login gives 429 with the message, register and the customer form have their own counters, GET routes and `/api/requests` are never limited, attempts work again after the window.
-- **`tests/booking.test.js`**: the same slot twice for one owner gives 201 then 409 with the message, another owner can book the same slot, owner POST and PUT into a taken slot give 409, a PUT that keeps its own slot gives 200, a deleted request frees its slot, a date without a slot (or the reverse) and a slot not in the list give 400, requests with no date never conflict, and the slots API lists the 4 slots in order with the taken one unavailable, no customer data anywhere, 400 for a bad date and 404 for an unknown business.
-- **`tests/email.test.js`**: calls the email functions directly. A new request writes a `ticket` for the customer and an `owner-new` for the owner, with the right address, subject, reference, business and slot; an owner's own entry writes only the ticket; a status, date or slot change writes an `update`, a notes-only change writes nothing; a delete writes `cancelled`; a customer name with `\r\nBcc:` never reaches a subject or adds a header line; an unreachable mail server never throws or rejects; the outbox folder is created when missing.
-- **`tests/notify-wiring.test.js`**: the same emails through the real routes (customer request, owner request, status change, notes-only edit, delete), and with an unreachable mail server the request still gets 201 and the server keeps answering.
+- **`tests/booking.test.js`** (13): the same owner and slot twice gives 201 then 409 with the message, another owner can book the same slot, the same owner can book another slot or day, owner POST and PUT into a taken slot give 409 while a PUT keeping its own slot gives 200, a deleted request frees its slot, a date without a slot (or the reverse) and a slot not in the list or not text give 400, requests with no date and slot never conflict, the slots API lists the 4 slots in order with the taken one unavailable and no customer data, a bad or missing date gives 400 and an unknown business 404, and old requests without `preferredSlot` read as no slot.
+- **`tests/email.test.js`** (12): calls the email functions directly. A new request writes a `ticket` for the customer and an `owner-new` for the owner with the right address, subject, reference, business and slot; the file name is `<ISO time>-<reference>-<kind>.txt` with no colons; no date and slot says "no preferred time"; `{ notifyOwner: false }` writes only the ticket; a status, date or slot change writes one `update`, a notes-only edit writes nothing; a delete writes `cancelled`; customer text with `\r\n` never adds a header line, and `sendMail` strips line breaks from To and Subject; the outbox folder is created when missing; an unreachable mail server and bad input never make it throw or reject.
+- **`tests/notify-wiring.test.js`** (5): the same emails through the real routes: a customer request (ticket and owner alert), an owner POST (ticket only), a notes-only edit (nothing) then a status change (update), a delete (cancelled); and with a dead mail server (`SMTP_HOST=127.0.0.1`, `SMTP_PORT=1`) the answers are unchanged and the server keeps answering.
