@@ -18,6 +18,8 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 
 ## The demo (about 5 minutes)
 
+If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are answered in the questions below.
+
 1. **Public page, no login (window B).**
    - Type `sam@` in *Email* and press Tab: "Enter a valid email address." appears under the field and the border turns red. Finish the address: the message disappears as you type.
    - Pick a date without a slot and press Tab: "Choose both a date and a time slot, or neither." Now pick the **seeded booked date**: its slot shows "(booked)" and can't be chosen. Pick a free slot instead.
@@ -55,6 +57,8 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 | R2 | Register and login, bcrypt | `routes/auth.js`: `bcrypt.hashSync` (register), `bcrypt.compareSync` (login) | `tests/auth.test.js`, `tests/registration.test.js` |
 | R3 | Sessions, protected dashboard and API | `server.js` (`express-session`), `startSession()` in `routes/auth.js`, `lib/auth-check.js`; rate limits in `lib/rate-limit.js` | `tests/auth.test.js` (incl. the `/dashboard` redirect), `tests/requests.test.js` ("every route needs a login"), `tests/security.test.js` (cookie flags), `tests/edge-cases.test.js` (deleted user), `tests/rate-limit.test.js` |
 | R4 | Dashboard CRUD | `routes/requests.js` (GET, POST, PUT, DELETE), `public/js/dashboard.js` | `tests/requests.test.js` |
+| + | Time slots, no double booking | `SLOTS` in `lib/validate.js`; `findSlotConflict()`, `slotsFor()` in `lib/booking.js`; the 409 in `routes/public.js` and `routes/requests.js`; `loadSlotAvailability()` in `public/js/common.js` | `tests/booking.test.js` |
+| + | Email notifications | `lib/notify.js` (the four emails), `lib/mailer.js` (`sendMail()`: SMTP or `data/outbox/`); the calls after each answer in the routes | `tests/email.test.js`, `tests/notify-wiring.test.js` |
 | R5 | Each owner sees only their own data | `findMyRequestIndex()` in `routes/requests.js`: request id AND the owner id from the session | `tests/requests.test.js`, `tests/public.test.js` |
 | R6 | Server-side validation | `lib/validate.js` | `tests/public.test.js`, `tests/requests.test.js`, `tests/auth.test.js`, `tests/registration.test.js` (length limits), `tests/edge-cases.test.js` (wrong types), `tests/security.test.js` (72 bytes, dates) |
 | R7 | JSON files, safe writes | `lib/store.js`: `readList()`, `writeList()` (temp file, `fsync`, then rename) | `tests/edge-cases.test.js` (broken file kept, 500), and every test indirectly |
@@ -92,6 +96,18 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 
 **What if two requests save at the same time?** Each route reads, changes and writes the file with synchronous calls and no `await` in between. Node runs one piece of JavaScript at a time, so two saves can't mix.
 
+**How do you stop two customers booking the same slot at the same moment?** The server decides, not the page. In the POST and PUT routes, reading `requests.json`, `findSlotConflict()` in `lib/booking.js` and the save run one after the other with synchronous calls and no `await` in between. Node runs one piece of JavaScript at a time, so the first request finishes its check and save before the second one starts its check, and the second one finds the slot taken and gets 409. The "(booked)" options in the page are only a convenience: they can be out of date or bypassed from the console, as in step 3.
+
+**Why 409?** 409 Conflict means the request is valid but clashes with what the server already has. 400 would say the input is wrong, but the slot is a real slot, just taken. The order is: check the input (400), then the slot (409), then save. Registering an email that already has an account gives 409 for the same reason.
+
+**Does the slots API leak who booked?** No. `GET /api/public/:slug/slots?date=` returns only the 4 slots with `available: true` or `false`. No names, emails, ids or references, and `tests/booking.test.js` checks that.
+
+**Why are customer names never in email subjects?** An email header ends at a line break. If a customer typed a name like `Sam\r\nBcc: someone@x.com` and it went into the subject, it could add a header and send the email to someone else (header injection). Subjects hold only the reference, which the server makes, and the business name. `lib/mailer.js` also removes line breaks from the address and subject. Customer text only goes in the plain-text body, where it can't run or add headers.
+
+**What happens if the mail server is down?** Nothing the user sees. The route sends its HTTP answer first, then calls `notify` without `await`. `sendMail()` catches every error and logs it (not in production), and never rejects, so the 201 or 200 is already sent and the server keeps running. `tests/notify-wiring.test.js` points `SMTP_HOST` at a closed port and still gets 201. The cost: that email is lost, there is no retry queue.
+
+**Why save emails as files when there is no mail server?** So anyone can run and test the app without a mail account or password, and the tests can read exactly what would be sent. Setting `SMTP_HOST` (for example a Mailtrap test inbox) sends the same emails for real.
+
 **What happens with bad input?** A number, list or object where text is expected gets 400, bad JSON gets 400, a request the server can't read (a broken %-code in the address, an unsupported charset) gets 400 "The request could not be read.", bodies over 20 kb get 413, and a broken data file gets a 500 "try again" instead of being overwritten. The server keeps running in every case.
 
 **Which date edge cases do you handle?** A date must match `YYYY-MM-DD` and be a real day: `2027-02-30` is rejected by `isRealDate()`. Customers can't pick a past date; the owner can, to log a past job. The server accepts its own "yesterday" (`earliestCustomerDate()`): a customer in another time zone can still be on that day when the server has moved on.
@@ -122,5 +138,12 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 3. `pages/request.html` and `pages/dashboard.html`: a labelled input with an error `<p>`.
 4. `public/js/common.js`: add the id to `customerFieldIds`, a case in `checkCustomerField()`, and the value in `readCustomerFields()`.
 5. `public/js/dashboard.js`: fill it in `fillEditor()`. Optionally `scripts/seed.js` and the README data model.
+
+**Add a time slot, for example "17:00-19:00":**
+1. `lib/validate.js`: add it to `SLOTS`.
+2. `public/js/common.js`: add the value and its label ("5–7 pm").
+3. `pages/request.html` and `pages/dashboard.html`: add an `<option value="17:00-19:00">` to `preferred-slot`.
+4. `lib/notify.js`: add the label for the emails.
+`lib/booking.js` needs no change: `slotsFor()` loops over `SLOTS`.
 
 **Change a message:** server messages are in `lib/validate.js` and the routes; the same live messages are copied in `public/js/common.js`. Change both.
