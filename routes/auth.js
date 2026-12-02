@@ -10,6 +10,10 @@ const { requireLoginApi } = require("../lib/auth-check");
 
 const router = express.Router();
 
+// Checked when the email is unknown, so a wrong email takes as long as a wrong
+// password and the response time can't reveal which emails have accounts.
+const DUMMY_HASH = bcrypt.hashSync("no-account-has-this-password", 10);
+
 // Only these fields are ever sent to the browser (never the password hash).
 function publicInfo(user) {
   return {
@@ -118,7 +122,9 @@ router.post("/login", function (req, res, next) {
   // compareSync hashes the attempt the same way and compares it with the stored hash.
   // Same message for "no such email" and "wrong password", so nobody can use
   // this form to find out which emails have accounts.
-  if (user === null || !bcrypt.compareSync(values.password, user.passwordHash)) {
+  const hasHash = user !== null && typeof user.passwordHash === "string";
+  const passwordMatches = bcrypt.compareSync(values.password, hasHash ? user.passwordHash : DUMMY_HASH);
+  if (!hasHash || !passwordMatches) {
     return res.status(401).json({ errors: ["Email or password is incorrect."] });
   }
 
