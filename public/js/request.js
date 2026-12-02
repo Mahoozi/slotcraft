@@ -46,10 +46,19 @@ async function submitRequest(event) {
   if (!result.ok) {
     showMessages("form-message", errorsFrom(result), "error");
     document.getElementById("form-message").focus();
+    if (result.status === 409) {
+      preferredDateChanged(); // someone just took that slot: show it as booked
+    }
     return;
   }
 
-  // 3. Success: hide the form and show the reference number.
+  // 3. Success: hide the form and show the reference number, the time and the email.
+  const sent = readCustomerFields();
+  const when = formatDateAndSlot(sent.preferredDate, sent.preferredSlot, { dateStyle: "full" });
+  document.getElementById("booked-time").textContent =
+    when === "" ? "No preferred time chosen." : "Preferred time: " + when;
+  document.getElementById("confirmation-email").textContent =
+    "A confirmation email is on its way to " + sent.email + ".";
   document.getElementById("form-section").hidden = true;
   document.getElementById("reference").textContent = result.data.reference;
   document.getElementById("success-section").hidden = false;
@@ -58,6 +67,12 @@ async function submitRequest(event) {
   document.getElementById("success-heading").focus();
 }
 
+// A new date: disable the slots already booked on that day.
+function preferredDateChanged() {
+  loadSlotAvailability(slug, valueOf("preferred-date"), "preferred-slot", "");
+}
+
 // The date picker will not offer days before today.
 document.getElementById("preferred-date").min = todayString();
 loadBusiness();
+preferredDateChanged(); // the browser may have kept a date from before a reload
