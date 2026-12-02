@@ -6,6 +6,7 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
+  color-scheme: light; /* form controls keep these colours even in dark mode */
   --color-paper: #f2f3ef;
   --color-surface: #ffffff;
   --color-ink: #1b2430;
@@ -66,6 +67,12 @@ body {
   line-height: 1.5;
   color: var(--color-ink);
   background-color: var(--color-paper);
+  overflow-wrap: break-word; /* a long business name or link wraps instead of overflowing */
+}
+
+h1,
+h2 {
+  text-wrap: balance;
 }
 
 h1 {
