@@ -993,6 +993,16 @@ main.home {
   box-shadow: var(--shadow-card);
 }
 
+/* home.js: the drawings slide up a little when they come into view. They are never invisible. */
+.reveal {
+  transform: translateY(var(--space-8));
+  transition: transform var(--duration) var(--ease);
+}
+
+.reveal.shown {
+  transform: none;
+}
+
 .mock-field b {
   margin-bottom: var(--space-1);
 }
