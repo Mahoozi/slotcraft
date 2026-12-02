@@ -79,11 +79,13 @@ These can only change if both of us agree, in the same PR.
 
 **Data model.** See the README for the full shape.
 - `users.json`: `{ id, name, email, businessName, slug, passwordHash, createdAt }`
-- `requests.json`: `{ id, ownerId, reference, customerName, email, phone, trade, problem, preferredDate, status, notes, createdAt, updatedAt }`
+- `requests.json`: `{ id, ownerId, reference, customerName, email, phone, trade, problem, preferredDate, preferredSlot, status, notes, createdAt, updatedAt }`
+- `preferredSlot` is `""` or one of `SLOTS`, together with `preferredDate` (both or neither). A request saved before it existed is read as `""`.
 
 **Lists:**
 - `TRADES = ["Plumbing", "HVAC", "Not sure"]`
 - `STATUSES = ["New", "Contacted", "Scheduled", "Completed"]`
+- `SLOTS = ["08:00-10:00", "10:00-12:00", "13:00-15:00", "15:00-17:00"]`, shown as "8–10 am", "10 am–12 pm", "1–3 pm", "3–5 pm". An `<option value>` is always the `SLOTS` string, never the label.
 
 **API answers:**
 - **Success** is JSON.
@@ -94,9 +96,14 @@ These can only change if both of us agree, in the same PR.
   | 400 | bad input, or a request that could not be read (bad JSON, broken address, unsupported charset) |
   | 401 | not logged in |
   | 404 | not found, or not yours |
+  | 409 | conflict: the email is already registered, or the time slot is already booked ("That time slot is already booked. Please choose another one.") |
   | 413 | body too large |
   | 429 | too many attempts (login, register, customer form); sent with `Retry-After` |
   | 500 | server error |
+
+**Double booking.** A slot is taken when another request of the same owner has the same `preferredDate` and `preferredSlot`, whatever its status; a PUT ignores the request's own slot. The order in a route is: validate (400), then `findSlotConflict()` (409), then save, with no `await` between reading and writing. `GET /api/public/:slug/slots?date=` returns availability only, never customer data.
+
+**Emails.** `lib/notify.js` builds the four emails and `lib/mailer.js` sends them. Routes call notify **after** answering, without `await`; notify and `sendMail()` never reject, so a mail error can't change an HTTP answer. Plain text only, and subjects hold only the reference and the business name.
 
 **Browser side:**
 - Pages call the server only through `sendToServer(method, url, data)`. It never throws and always returns `{ ok, status, data }`.
@@ -106,7 +113,7 @@ These can only change if both of us agree, in the same PR.
 - The owner id always comes from `req.session.userId`, never from the browser.
 - A customer's request gets its owner from the URL slug and always starts with status `New`.
 
-**Dependencies:** no new npm packages unless we both agree. The tests use Node's built-in `node:test` and `fetch`.
+**Dependencies:** no new npm packages unless we both agree. `nodemailer` is the one package added since (Yousif's decision, Dec 1, 2026), used only in `lib/mailer.js`. The tests use Node's built-in `node:test` and `fetch`.
 
 ### Values copied on purpose
 
@@ -116,6 +123,8 @@ Some values exist in more than one place because there is no build step to share
 |---|---|---|
 | Email and phone patterns | `lib/validate.js` (the real check), `public/js/common.js` (instant feedback) | Yousif |
 | `TRADES` / `STATUSES` | `lib/validate.js`, `public/js/dashboard.js`, the `<option>` lists in `request.html` and `dashboard.html` | Yousif |
+| `SLOTS` and their labels | `lib/validate.js` (values), `public/js/common.js` (values and labels), the `preferred-slot` `<option>` lists in `request.html` and `dashboard.html`; the email labels in `lib/notify.js` | Yousif |
+| Slot and date messages | `lib/validate.js` and `public/js/common.js` ("Choose both a date and a time slot, or neither.", "Choose a time slot from the list.") | Yousif |
 | Header and footer markup | every HTML page (canonical version in section 6) | Franko |
 
 ## 3. Coding rules
@@ -155,7 +164,7 @@ const store = require("../lib/store");
 - No references to lectures, slides or course sections.
 
 ### Config
-- `process.env` is read only in `server.js`, `lib/store.js` and `lib/rate-limit.js`.
+- `process.env` is read only in `server.js`, `lib/store.js`, `lib/rate-limit.js` and `lib/mailer.js`. The mailer is the exception that reads its settings (`SMTP_*`, `MAIL_FROM`, `DATA_DIR`, `NODE_ENV`) at call time, so the tests can change them without restarting.
 - Every variable is listed in `.env.example`.
 
 | Variable | Purpose |
@@ -166,6 +175,10 @@ const store = require("../lib/store");
 | `DATA_DIR` | optional; the tests set it to a temporary folder |
 | `RATE_LIMIT_MAX` | optional; attempts per IP and route in each window (default 10) |
 | `RATE_LIMIT_WINDOW_MS` | optional; window length in ms (default 600000 = 10 minutes) |
+| `SMTP_HOST` | optional; mail server. Without it, emails are saved in `<DATA_DIR>/outbox/` |
+| `SMTP_PORT` | optional; default 587 |
+| `SMTP_USER`, `SMTP_PASS` | optional; mail server login |
+| `MAIL_FROM` | optional; default `SlotCraft <no-reply@slotcraft.test>` |
 
 ### Tests
 - Files go in `tests/*.test.js`, run with `npm test`.
@@ -204,7 +217,7 @@ Before every commit, `npm start` must work and the page you changed must work in
 
 | | Yousif | Franko |
 |---|---|---|
-| **Only this person edits** | `server.js`, `package.json`, `.env.example`, `.gitignore`, `README.md`, `lib/store.js`, `lib/validate.js`, `routes/public.js`, `pages/request.html`, `pages/404.html`, `public/login.html`, `public/register.html`, `public/js/register.js`, `public/js/login.js`, `public/js/request.js`, `tests/helpers.js`, `tests/public.test.js`, `tests/requests.test.js` | `public/css/style.css`, `public/index.html`, `lib/auth-check.js`, `routes/auth.js`, `scripts/seed.js`, `tests/auth.test.js`, `DEMO-GUIDE.md` |
+| **Only this person edits** | `server.js`, `package.json`, `.env.example`, `.gitignore`, `README.md`, `lib/store.js`, `lib/validate.js`, `routes/public.js`, `pages/request.html`, `pages/404.html`, `public/login.html`, `public/register.html`, `public/js/register.js`, `public/js/login.js`, `public/js/request.js`, `tests/helpers.js`, `tests/public.test.js`, `tests/requests.test.js`; booking: `lib/booking.js`, `tests/booking.test.js`, `tests/notify-wiring.test.js`; mail: `lib/mailer.js`, `lib/notify.js`, `tests/email.test.js` | `public/css/style.css`, `public/index.html`, `lib/auth-check.js`, `routes/auth.js`, `scripts/seed.js`, `tests/auth.test.js`, `DEMO-GUIDE.md` |
 | **Shared, this person is primary** | `routes/requests.js` | `public/js/common.js`, `public/js/dashboard.js`, `pages/dashboard.html` |
 | **Leave as is** | `AI-USE.md`, `AI-LOG.md` (team notes, edited by hand only) | same |
 
