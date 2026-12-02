@@ -9,33 +9,41 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
    npm run seed
    npm start
    ```
-   The terminal shows `SlotCraft running at http://localhost:3000`.
+   The seed's last line is the slot it booked for the demo (Sam Example's request, 2 days from today, 10:00-12:00): `Booked for the demo: rapid-plumbing <date> 10:00-12:00`. **Write down that date.** The terminal then shows `SlotCraft running at http://localhost:3000`.
 
-   **Start the server fresh right before the demo.** Login, register and the customer form allow 10 attempts per 10 minutes from one computer, counting right and wrong ones. After a rehearsal you may be over the limit: then even the right password gets "Too many attempts. Try again in a few minutes." until the window ends. The counters are in memory, so stopping and starting the server clears them (or set `RATE_LIMIT_MAX=100` in `.env` for rehearsals). The demo below uses 2 logins and up to 4 customer-form sends.
+   **Start the server fresh right before the demo.** Login, register and the customer form allow 10 attempts per 10 minutes from one computer, counting right and wrong ones. After a rehearsal you may be over the limit: then even the right password gets "Too many attempts. Try again in a few minutes." until the window ends. The counters are in memory, so stopping and starting the server clears them (or set `RATE_LIMIT_MAX=100` in `.env` for rehearsals). The demo below uses 2 logins and up to 5 customer-form sends.
 2. **Window A** (normal window): `http://localhost:3000/login.html`, log in as `owner@rapid.test` / `demo12345`. You land on the dashboard: "Showing 4 of 4 requests", totals 1 New, 1 Contacted, 1 Scheduled, 1 Completed.
 3. **Window B** (private window, so it has no session): `http://localhost:3000/r/rapid-plumbing`. The title reads "Request service from Rapid Plumbing".
-4. In the editor, open `lib/validate.js`, `routes/auth.js`, `routes/requests.js`, `public/js/dashboard.js` and `lib/store.js`.
+4. In the editor, open `lib/validate.js`, `lib/booking.js`, `lib/notify.js`, `routes/auth.js`, `routes/requests.js`, `public/js/dashboard.js` and `lib/store.js`, and show the `data/outbox/` folder in the file list (it appears with the first email). No `SMTP_HOST` in `.env`, so the emails are saved there as files.
 
 ## The demo (about 5 minutes)
 
+If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are answered in the questions below.
+
 1. **Public page, no login (window B).**
    - Type `sam@` in *Email* and press Tab: "Enter a valid email address." appears under the field and the border turns red. Finish the address: the message disappears as you type.
-   - Fill in the rest (phone like `514-555-0199`, a trade, a problem of at least 10 characters; the date is optional) and click *Send request*.
-   - The form is replaced by "Thank you, your request was sent!" and an 8-character reference number on a yellow ticket stub.
-2. **Server-side validation (window B).** Press F12, open the console and run:
+   - Pick a date without a slot and press Tab: "Choose both a date and a time slot, or neither." Now pick the **date the seed printed**: in *Time slot*, "10 am–12 pm (booked)" is greyed out and can't be chosen. Pick a free slot instead.
+   - Fill in the rest (phone like `514-555-0199`, a trade, a problem of at least 10 characters) and click *Send request*.
+   - The form is replaced by "Thank you, your request was sent!", an 8-character reference number on a yellow ticket stub, "Preferred time: <the full date>, <the slot>" and "A confirmation email is on its way to <the email typed>."
+2. **Emails (editor).** Open `data/outbox/`: two new files end in the reference, `…-ticket.txt` (to the customer, subject "Your request <REF> with Rapid Plumbing") and `…-owner-new.txt` (to `owner@rapid.test`, subject "New request <REF>", with the dashboard link). Say: "without a mail server they are saved as files; with `SMTP_HOST` set, the same emails really go out."
+3. **Server-side checks and double booking (window B).** Press F12, open the console and run:
    ```js
    sendToServer("POST", "/api/public/rapid-plumbing/requests", {}).then(r => console.log(r.status, r.data))
    ```
-   The server answers `400` with 5 messages, one per field. (This counts as one customer-form attempt for the rate limit.) Say: "the browser checks are for convenience; the server checks are the real protection."
-3. **Read, search, filter, totals (window A).** Refresh: the new request is at the top with a *New* tag, and the totals show 2 New. Type `robin` in *Search*: only Robin Demo's row stays and the line reads "Showing 1 of 5 requests". Clear it, then pick *Scheduled* in the *Status* filter. Nothing reloads.
-4. **Update.** Click *Edit* on the new request. Change *Status* to *Scheduled*, add a private note, click *Save request*. The editor closes, "Request saved." appears above the dashboard (focus moves to it) and the totals change. Preferred dates in the table are shown in a readable form, like "Dec 3, 2026". Refresh the page to show the server kept it (it is in `data/requests.json`).
-5. **Create and delete.** Click *Add a request* (for example, a customer who phoned) and save it. Then click *Delete* on it and confirm "Delete the request from <name>? This cannot be undone.": "Request deleted." appears.
-6. **XSS (window B).** Open `/r/rapid-plumbing` again and send a request whose name is `<script>alert("XSS")</script>`. Refresh window A: the name shows as plain text and no popup opens.
-7. **Isolation.**
+   The server answers `400` with 5 messages, one per field. Then try to force the booked slot, which the page wouldn't let you pick (replace `YYYY-MM-DD` with the date the seed printed):
+   ```js
+   sendToServer("POST", "/api/public/rapid-plumbing/requests", { customerName: "Kim Fake", email: "kim@example.com", phone: "514-555-0199", trade: "Plumbing", problem: "Pipe under the sink is leaking.", preferredDate: "YYYY-MM-DD", preferredSlot: "10:00-12:00" }).then(r => console.log(r.status, r.data))
+   ```
+   `409` and "That time slot is already booked. Please choose another one." (Each send counts as one customer-form attempt for the rate limit.) Say: "the browser checks are for convenience; the server checks are the real protection."
+4. **Read, search, filter, totals (window A).** Refresh: the new request is at the top with a *New* tag, and the totals show 2 New. Type `robin` in *Search*: only Robin Demo's row stays and the line reads "Showing 1 of 5 requests". Clear it, then pick *Scheduled* in the *Status* filter. Nothing reloads.
+5. **Update.** Click *Edit* on the new request. In the editor, slots taken by other requests show "(booked)", but the request's own slot stays selectable. Change *Status* to *Scheduled*, add a private note, click *Save request*. The editor closes, "Request saved." appears above the dashboard (focus moves to it) and the totals change. The *Date and time* column shows the date, like "Dec 4, 2026", with the slot, like "10 am–12 pm", on the line below (or "None"). In `data/outbox/`, a new `…-update.txt` tells the customer the new status (a notes-only edit sends nothing).
+6. **Create and delete.** Click *Add a request* (for example, a customer who phoned) and save it: the customer gets a ticket email, the owner no alert about their own entry. Then click *Delete* on it and confirm "Delete the request from <name>? This cannot be undone.": "Request deleted." appears, and a `…-cancelled.txt` is in the outbox.
+7. **XSS (window B).** Open `/r/rapid-plumbing` again and send a request whose name is `<script>alert("XSS")</script>`. Refresh window A: the name shows as plain text and no popup opens.
+8. **Isolation.**
    - In window A's console, run `allRequests[0].id` and copy the id.
    - Click *Log out*, then log in as `owner@nord.test` / `demo12345`: only Nord Heating's 2 requests are listed.
    - In the console, run `sendToServer("DELETE", "/api/requests/<the copied id>").then(r => console.log(r.status, r.data))`: `404` and "Request not found.". Another owner's request looks like it doesn't exist.
-8. **Protected page and errors.**
+9. **Protected page and errors.**
    - Click *Log out*, then open `http://localhost:3000/dashboard`: you are sent to the login page.
    - Open `http://localhost:3000/nothing-here`: the "Page not found" page.
    - Optional: stop the server (Ctrl+C) and send the public form: "Cannot reach the server. Check that it is running and try again." Start it again with `npm start`.
@@ -49,6 +57,8 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 | R2 | Register and login, bcrypt | `routes/auth.js`: `bcrypt.hashSync` (register), `bcrypt.compareSync` (login) | `tests/auth.test.js`, `tests/registration.test.js` |
 | R3 | Sessions, protected dashboard and API | `server.js` (`express-session`), `startSession()` in `routes/auth.js`, `lib/auth-check.js`; rate limits in `lib/rate-limit.js` | `tests/auth.test.js` (incl. the `/dashboard` redirect), `tests/requests.test.js` ("every route needs a login"), `tests/security.test.js` (cookie flags), `tests/edge-cases.test.js` (deleted user), `tests/rate-limit.test.js` |
 | R4 | Dashboard CRUD | `routes/requests.js` (GET, POST, PUT, DELETE), `public/js/dashboard.js` | `tests/requests.test.js` |
+| + | Time slots, no double booking | `SLOTS` in `lib/validate.js`; `findSlotConflict()`, `slotsFor()` in `lib/booking.js`; the 409 in `routes/public.js` and `routes/requests.js`; `loadSlotAvailability()` in `public/js/common.js` | `tests/booking.test.js` |
+| + | Email notifications | `lib/notify.js` (the four emails), `lib/mailer.js` (`sendMail()`: SMTP or `data/outbox/`); the calls after each answer in the routes | `tests/email.test.js`, `tests/notify-wiring.test.js` |
 | R5 | Each owner sees only their own data | `findMyRequestIndex()` in `routes/requests.js`: request id AND the owner id from the session | `tests/requests.test.js`, `tests/public.test.js` |
 | R6 | Server-side validation | `lib/validate.js` | `tests/public.test.js`, `tests/requests.test.js`, `tests/auth.test.js`, `tests/registration.test.js` (length limits), `tests/edge-cases.test.js` (wrong types), `tests/security.test.js` (72 bytes, dates) |
 | R7 | JSON files, safe writes | `lib/store.js`: `readList()`, `writeList()` (temp file, `fsync`, then rename) | `tests/edge-cases.test.js` (broken file kept, 500), and every test indirectly |
@@ -86,6 +96,18 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 
 **What if two requests save at the same time?** Each route reads, changes and writes the file with synchronous calls and no `await` in between. Node runs one piece of JavaScript at a time, so two saves can't mix.
 
+**How do you stop two customers booking the same slot at the same moment?** The server decides, not the page. In the POST and PUT routes, reading `requests.json`, `findSlotConflict()` in `lib/booking.js` and the save run one after the other with synchronous calls and no `await` in between. Node runs one piece of JavaScript at a time, so the first request finishes its check and save before the second one starts its check, and the second one finds the slot taken and gets 409. The "(booked)" options in the page are only a convenience: they can be out of date or bypassed from the console, as in step 3.
+
+**Why 409?** 409 Conflict means the request is valid but clashes with what the server already has. 400 would say the input is wrong, but the slot is a real slot, just taken. The order is: check the input (400), then the slot (409), then save. Registering an email that already has an account gives 409 for the same reason.
+
+**Does the slots API leak who booked?** No. `GET /api/public/:slug/slots?date=` returns only the 4 slots with `available: true` or `false`. No names, emails, ids or references, and `tests/booking.test.js` checks that.
+
+**Why are customer names never in email subjects?** An email header ends at a line break. If a customer typed a name like `Sam\r\nBcc: someone@x.com` and it went into the subject, it could add a header and send the email to someone else (header injection). Subjects hold only the reference, which the server makes, and the business name. `lib/mailer.js` also removes line breaks from the address and subject. Customer text only goes in the plain-text body, where it can't run or add headers.
+
+**What happens if the mail server is down?** Nothing the user sees. The route sends its HTTP answer first, then calls `notify` without `await`. `sendMail()` catches every error and logs it (not in production), and never rejects, so the 201 or 200 is already sent and the server keeps running. `tests/notify-wiring.test.js` points `SMTP_HOST` at a closed port and still gets 201. The cost: that email is lost, there is no retry queue.
+
+**Why save emails as files when there is no mail server?** So anyone can run and test the app without a mail account or password, and the tests can read exactly what would be sent. Setting `SMTP_HOST` (for example a Mailtrap test inbox) sends the same emails for real.
+
 **What happens with bad input?** A number, list or object where text is expected gets 400, bad JSON gets 400, a request the server can't read (a broken %-code in the address, an unsupported charset) gets 400 "The request could not be read.", bodies over 20 kb get 413, and a broken data file gets a 500 "try again" instead of being overwritten. The server keeps running in every case.
 
 **Which date edge cases do you handle?** A date must match `YYYY-MM-DD` and be a real day: `2027-02-30` is rejected by `isRealDate()`. Customers can't pick a past date; the owner can, to log a past job. The server accepts its own "yesterday" (`earliestCustomerDate()`): a customer in another time zone can still be on that day when the server has moved on.
@@ -116,5 +138,12 @@ How to give the live demo (about 5 minutes) and answer the oral-defense question
 3. `pages/request.html` and `pages/dashboard.html`: a labelled input with an error `<p>`.
 4. `public/js/common.js`: add the id to `customerFieldIds`, a case in `checkCustomerField()`, and the value in `readCustomerFields()`.
 5. `public/js/dashboard.js`: fill it in `fillEditor()`. Optionally `scripts/seed.js` and the README data model.
+
+**Add a time slot, for example "17:00-19:00":**
+1. `lib/validate.js`: add it to `SLOTS`.
+2. `public/js/common.js`: add it to `SLOTS` and its label ("5–7 pm") to `slotLabels`.
+3. `pages/request.html` and `pages/dashboard.html`: add an `<option value="17:00-19:00">` to `preferred-slot`.
+4. `lib/notify.js`: add the same label to `SLOT_LABELS`, for the emails.
+`lib/booking.js` needs no change: `slotsFor()` loops over `SLOTS`.
 
 **Change a message:** server messages are in `lib/validate.js` and the routes; the same live messages are copied in `public/js/common.js`. Change both.
