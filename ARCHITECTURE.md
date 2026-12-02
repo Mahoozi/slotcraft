@@ -123,7 +123,7 @@ Some values exist in more than one place because there is no build step to share
 |---|---|---|
 | Email and phone patterns | `lib/validate.js` (the real check), `public/js/common.js` (instant feedback) | Yousif |
 | `TRADES` / `STATUSES` | `lib/validate.js`, `public/js/dashboard.js`, the `<option>` lists in `request.html` and `dashboard.html` | Yousif |
-| `SLOTS` and their labels | `lib/validate.js` (values), `public/js/common.js` (values and labels), the `preferred-slot` `<option>` lists in `request.html` and `dashboard.html`; the email labels in `lib/notify.js` | Yousif |
+| `SLOTS` and their labels | `SLOTS` in `lib/validate.js`; `SLOTS` and `slotLabels` in `public/js/common.js`; the `preferred-slot` `<option>` lists in `request.html` and `dashboard.html`; `SLOT_LABELS` in `lib/notify.js` (email text) | Yousif |
 | Slot and date messages | `lib/validate.js` and `public/js/common.js` ("Choose both a date and a time slot, or neither.", "Choose a time slot from the list.") | Yousif |
 | Header and footer markup | every HTML page (canonical version in section 6) | Franko |
 
