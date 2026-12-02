@@ -86,7 +86,16 @@
   box-sizing: border-box;
 }
 
+/* Links to a section stop below the sticky header, not under it. */
+html {
+  scroll-padding-top: var(--space-24);
+}
+
+/* A column, so the footer stays at the bottom of short pages. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   font-family: var(--font);
   font-size: var(--text-md);
@@ -102,15 +111,18 @@ h2 {
 }
 
 h1 {
-  font-size: var(--text-xl);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   margin: var(--space-2) 0 var(--space-4);
 }
 
 h2 {
   font-size: var(--text-lg);
-  line-height: 1.3;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-3);
 }
 
@@ -145,7 +157,7 @@ a:hover {
   position: absolute;
   left: var(--space-4);
   top: -10rem;
-  z-index: 1;
+  z-index: 20; /* above the sticky header */
   padding: var(--space-2) var(--space-4);
   font-weight: 700;
   color: var(--color-ink);
@@ -167,67 +179,104 @@ a:hover {
 }
 
 /* ---------- 3. Layout ---------- */
+/* Navy header that stays at the top while the page scrolls. */
 .site-header {
-  background-color: var(--color-ink);
-  color: var(--color-surface);
-  padding: var(--space-1) 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-navy);
+  color: var(--color-on-dark);
+  box-shadow: 0 1px 0 var(--color-navy-raised);
 }
 
-/* Same width and side padding as main, so the header lines up with the page. */
+/* Same width and side padding as the page, so the header lines up with it. */
 .header-inner {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 0 var(--space-4);
-}
-
-.header-wide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
   max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
 }
 
 .site-header a,
 .site-header .button-link {
-  color: var(--color-surface);
+  color: var(--color-on-dark);
 }
 
-/* On the dark header, the focus ring is white. */
+/* On navy, the focus ring is white. */
 .site-header :focus-visible {
-  outline-color: var(--color-surface);
+  outline-color: var(--color-on-dark);
 }
 
 .brand {
-  display: inline-block;
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: var(--tap); /* 44 px tap target */
   text-decoration: none;
 }
 
+.site-header nav {
+  min-width: 0; /* a very long owner name is cut short instead of widening the page */
+}
+
 .site-header nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   list-style: none;
-  margin: var(--space-1) 0 0;
+  margin: 0;
   padding: 0;
 }
 
 .site-header nav li {
-  display: inline-block;
-  margin-right: var(--space-4);
-  overflow-wrap: anywhere; /* a very long owner name breaks instead of widening the page */
+  flex: none;
 }
 
-/* Header links are 44 px tall so they are easy to tap. */
+/* "Signed in as ...": one line, with dots when it does not fit. */
+.site-header nav .signed-in {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-on-dark-muted);
+}
+
 .site-header nav a {
   display: inline-block;
   line-height: var(--tap);
+  text-decoration: none;
 }
 
-/* The link to the page you are on: bold, with a signal-yellow line instead of the underline. */
+.site-header nav a:hover {
+  text-decoration: underline;
+}
+
+/* The bright button on the right: "Create an account". */
+.site-header nav .nav-cta {
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  background-color: var(--color-action);
+  border-radius: var(--radius-control);
+}
+
+.site-header nav .nav-cta:hover {
+  background-color: var(--color-action-dark);
+}
+
+/* The link to the page you are on: bold, with a signal-yellow line under it. */
 .site-header nav a[aria-current="page"] {
   font-weight: 700;
-  text-decoration: none;
-  border-bottom: 3px solid var(--color-signal);
+  box-shadow: inset 0 -3px 0 var(--color-signal);
 }
 
 main {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 48rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) var(--space-8);
@@ -678,16 +727,6 @@ th {
 
 /* ---------- 6. Wider screens and reduced motion ---------- */
 @media (min-width: 48rem) {
-  .header-inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .site-header nav ul {
-    margin: 0;
-  }
-
   .card {
     padding: var(--space-6);
   }
