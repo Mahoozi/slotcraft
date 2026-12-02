@@ -107,6 +107,23 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* "Skip to main content": off screen until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -10rem;
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+  color: var(--color-ink);
+  background-color: var(--color-signal);
+  border-radius: var(--radius-control);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
 .muted,
 .hint {
   color: var(--color-muted);
