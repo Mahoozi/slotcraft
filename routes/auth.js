@@ -7,6 +7,7 @@ const bcrypt = require("bcryptjs");
 const store = require("../lib/store");
 const { checkRegistration, checkLogin } = require("../lib/validate");
 const { requireLoginApi } = require("../lib/auth-check");
+const { limitAttempts } = require("../lib/rate-limit");
 
 const router = express.Router();
 
@@ -82,7 +83,7 @@ function startSession(req, res, next, user, statusCode) {
   });
 }
 
-router.post("/register", function (req, res, next) {
+router.post("/register", limitAttempts, function (req, res, next) {
   const { errors, values } = checkRegistration(req.body);
   if (errors.length > 0) {
     return res.status(400).json({ errors: errors });
@@ -110,7 +111,7 @@ router.post("/register", function (req, res, next) {
   startSession(req, res, next, user, 201);
 });
 
-router.post("/login", function (req, res, next) {
+router.post("/login", limitAttempts, function (req, res, next) {
   const { errors, values } = checkLogin(req.body);
   if (errors.length > 0) {
     return res.status(400).json({ errors: errors });
