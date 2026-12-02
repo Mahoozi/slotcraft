@@ -118,3 +118,17 @@ test("after logout, the old cookie no longer works", async function () {
   const me = await server.request("GET", "/api/auth/me", undefined, login.cookie);
   assert.strictEqual(me.status, 401);
 });
+
+test("the dashboard page redirects to login when logged out, and loads when logged in", async function () {
+  const loggedOut = await server.request("GET", "/dashboard");
+  assert.strictEqual(loggedOut.status, 302);
+  assert.strictEqual(loggedOut.headers.get("location"), "/login.html");
+
+  const login = await server.request("POST", "/api/auth/login", {
+    email: "maya@test.com",
+    password: "test12345",
+  });
+  const loggedIn = await server.request("GET", "/dashboard", undefined, login.cookie);
+  assert.strictEqual(loggedIn.status, 200);
+  assert.match(loggedIn.headers.get("content-type"), /text\/html/);
+});

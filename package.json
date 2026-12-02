@@ -4,6 +4,9 @@
   "private": true,
   "description": "SlotCraft: an online receptionist for small HVAC and plumbing businesses (SOEN 287 course project)",
   "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "start:prod": "node server.js --production",
