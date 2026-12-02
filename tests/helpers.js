@@ -102,7 +102,7 @@ async function startServer(extraEnv) {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 
-  return { baseUrl, request, readData, writeRaw, stop };
+  return { baseUrl, dataDir, request, readData, writeRaw, stop };
 }
 
 // Registers a new owner and returns { cookie, slug }.
