@@ -185,6 +185,7 @@ a:hover {
 .site-header nav li {
   display: inline-block;
   margin-right: var(--space-4);
+  overflow-wrap: anywhere; /* a very long owner name breaks instead of widening the page */
 }
 
 /* Header links are 44 px tall so they are easy to tap. */
