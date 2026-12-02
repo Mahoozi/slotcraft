@@ -130,6 +130,10 @@ If time runs short, skip step 7 (XSS) and the optional parts of step 9: both are
 
 **Why does `home.js` add the `.reveal` class, and not the HTML?** So without JavaScript, or with reduced motion, nothing starts out of place. The motion is an extra.
 
+**Does *Send request* on the home page send something?** No. It is a small demo in `home.js`: `pickSlot()` marks the chosen slot with `aria-pressed`, and the button shows an example ticket. The real form is on `/r/rapid-plumbing`.
+
+**How do the numbers in "What you get" move?** An `IntersectionObserver` tells us when a fifth of the part is on screen. `show()` adds `.shown` (the CSS does the slide and the bars) and `countUp()` changes the number with `requestAnimationFrame`. The final number is already in the HTML.
+
 **What does *Copy link* do if the browser refuses?** `copyPublicLink()` catches the error, selects the link and says to copy it with Ctrl+C or Cmd+C.
 
 **Why do table cells have `data-label` and `role`?** On phones the CSS shows each row as a card: `data-label` gives the column name next to the value, and the roles keep it a table for screen readers.

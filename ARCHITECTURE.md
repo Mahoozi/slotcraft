@@ -43,7 +43,7 @@ slotcraft/
 │  ├─ images/             F          the home page photos and their sources, CREDITS.txt
 │  └─ js/
 │     ├─ common.js        Shared (F) helpers every page with a form loads first
-│     ├─ home.js          F          the home page's small motion; the page works without it
+│     ├─ home.js          F          the home page's booking demo and motion; the page is complete without it
 │     ├─ register.js      Y
 │     ├─ login.js         Y
 │     ├─ request.js       Y
@@ -292,7 +292,7 @@ Body text lines stay under about 80 characters (`max-width: 40rem` on `p` and `l
 
 **Shape and depth:** `--radius-control` `6px` (buttons, inputs), `--radius-card` `12px`, `--radius-pill` `999px` (tags, pills). `--shadow-card` for cards, `--shadow-raised` for what floats over a band, `--shadow-ticket` under `.ref-stub`.
 
-**Motion:** `--duration-fast` `150ms`, `--duration` `300ms`, `--ease`.
+**Motion:** `--duration-fast` `150ms`, `--duration` `300ms`, `--duration-slow` `700ms` (home page entrances and the ticket), `--stagger` `80ms`, `--ease`.
 
 **Tap size:** `--tap: 2.75rem` (44 px), the minimum height of buttons, inputs and header and footer links. Only the row buttons in the dashboard table are smaller (36 px), from 64rem.
 
@@ -324,7 +324,9 @@ Check this list before adding a new class.
 | `.photo` | a CC0 photo, cropped to 3:2 (`.hero-photo` is 2:1, under the dashboard drawing) |
 | `.icon` | inline SVG line icon, in the colour of the text |
 | `.trade-strip`, `.pills`, `.feature`, `.feature-flip`, `.facts`, `.timeline`, `.trade-cards`, `.cta` | the home page sections, top to bottom |
-| `.reveal`, `.shown` | added by `home.js`: a drawing slides up when it comes into view |
+| `.reveal`, `.pop`, `.shown` | added by `home.js`: parts of the home page fade and slide in when they come into view; `.pop` lines follow inside a drawing. `--i` is the place in the row, for the delay |
+| `.meter`, `.meter-status`, `.meter-empty` | the row of small bars under each number in "What you get" |
+| `.feature-demo`, `#demo-slots`, `#demo-send`, `#demo-result` | the booking demo: real buttons, but nothing is sent to the server |
 | `.auth-form`, `.auth-panel` | login and register: the form, and the panel beside it from 64rem |
 | `.page-band`, `.ticket` | request page: the navy band, and the confirmation card |
 | `.card` | white box with a border and a soft shadow |
@@ -352,7 +354,7 @@ We hide things with the HTML `hidden` attribute, so CSS must **never** set `disp
 - Every input has a `<label for>`.
 - Phone cards are still a table for screen readers: the rows and cells have `role` attributes, because `display: block` can make a browser drop the table meaning.
 - Long names wrap instead of widening the page, checked with 60-character names from 320 to 1280 px.
-- Motion: the busy spinner, the reference stub fading in, the home drawings and numbers, and the button hover. All of it is off under `prefers-reduced-motion: reduce`. With JavaScript off, the home page is complete.
+- Motion: the busy spinner, the reference stub coming out like from a printer, the home page parts, numbers and bars, the button hover and the small push on click. All of it is off under `prefers-reduced-motion: reduce`. With JavaScript off, the home page is complete.
 
 ### Responsive
 - Mobile first: phone rules first, then `@media (min-width: 48rem)` (two fields per row, totals in one row, a real table) and `@media (min-width: 64rem)` (hero, features and login side by side, the dashboard toolbar in one row).

@@ -115,7 +115,7 @@ slotcraft/
 │  ├─ css/style.css     the only stylesheet; design tokens at the top
 │  ├─ fonts/            the Inter font (woff2) and its licence, OFL.txt
 │  ├─ images/           home page photos (CC0) and their sources, CREDITS.txt
-│  └─ js/               common.js (shared helpers) + one script per page (home.js is motion only)
+│  └─ js/               common.js (shared helpers) + one script per page (home.js: booking demo and motion)
 ├─ scripts/seed.js      fake demo data (npm run seed)
 ├─ tests/               helpers.js + auth, registration, public, requests, edge-cases, security, rate-limit,
 │                       booking, email, notify-wiring (*.test.js)
@@ -221,7 +221,7 @@ The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:0
 
 ## Design
 
-Full-width navy bands, white cards, one blue for actions, and one memorable thing: the **ticket stub** in signal yellow with the reference number. Each status is a coloured tag that also shows the word, so colour is never the only signal. The product drawings on the home page are HTML and CSS with fake data.
+Full-width navy bands, white cards, one blue for actions, and one memorable thing: the **ticket stub** in signal yellow with the reference number. Each status is a coloured tag that also shows the word, so colour is never the only signal. The product drawings on the home page are HTML and CSS with fake data. The booking one works as a small demo, but sends nothing.
 
 - **Tokens:** every colour, font size, space, radius and shadow is a CSS variable in `:root` at the top of `public/css/style.css`. No hex colours anywhere else.
 - **Font:** [Inter](https://rsms.me/inter/), under the SIL Open Font License 1.1 (`public/fonts/OFL.txt`). We host the file ourselves, so no request goes to another site.
