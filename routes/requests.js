@@ -7,6 +7,7 @@ const store = require("../lib/store");
 const { checkServiceRequest } = require("../lib/validate");
 const { findSlotConflict } = require("../lib/booking");
 const { requireLoginApi } = require("../lib/auth-check");
+const notify = require("../lib/notify");
 
 const router = express.Router();
 router.use(requireLoginApi);
@@ -20,6 +21,17 @@ function findMyRequestIndex(requests, requestId, ownerId) {
     }
   }
   return -1;
+}
+
+// The owner's record, for the emails. null if it can't be read (then no email).
+function findOwner(ownerId) {
+  try {
+    return store.readList("users").find(function (user) {
+      return user.id === ownerId;
+    }) || null;
+  } catch (error) {
+    return null;
+  }
 }
 
 const SLOT_TAKEN = ["That time slot is already booked. Please choose another one."];
@@ -84,6 +96,12 @@ router.post("/", function (req, res) {
   requests.push(request);
   store.writeList("requests", requests);
   res.status(201).json({ request: request });
+  // Emails go out after the answer and are not awaited (see routes/public.js).
+  // The customer gets a ticket; the owner typed it in, so no alert for them.
+  const owner = findOwner(req.session.userId);
+  if (owner !== null) {
+    notify.requestReceived(owner, request, { notifyOwner: false });
+  }
 });
 
 // PUT /api/requests/:id: the owner edits one of their requests.
@@ -107,6 +125,7 @@ router.put("/:id", function (req, res) {
 
   // Only these fields can change. id, ownerId, reference and createdAt stay as they were.
   const request = requests[index];
+  const before = { ...request }; // to tell the customer only about real changes
   request.customerName = values.customerName;
   request.email = values.email;
   request.phone = values.phone;
@@ -120,6 +139,10 @@ router.put("/:id", function (req, res) {
 
   store.writeList("requests", requests);
   res.json({ request: request });
+  const owner = findOwner(req.session.userId);
+  if (owner !== null) {
+    notify.requestChanged(owner, before, request);
+  }
 });
 
 // DELETE /api/requests/:id: the owner deletes one of their requests.
@@ -129,9 +152,13 @@ router.delete("/:id", function (req, res) {
   if (index === -1) {
     return notFound(res);
   }
-  requests.splice(index, 1); // remove 1 item at that position
+  const removed = requests.splice(index, 1)[0]; // remove 1 item at that position
   store.writeList("requests", requests);
   res.json({ ok: true });
+  const owner = findOwner(req.session.userId);
+  if (owner !== null) {
+    notify.requestDeleted(owner, removed);
+  }
 });
 
 module.exports = router;
