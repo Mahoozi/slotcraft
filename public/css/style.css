@@ -689,7 +689,8 @@ th {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* Editor: two fields per row; the problem and notes boxes use the full width. */
+  /* Editor: two fields per row; the problem and notes boxes use the full width.
+     Request page: the date and time slot side by side. */
   .form-grid {
     grid-template-columns: repeat(2, 1fr);
     column-gap: var(--space-4);
