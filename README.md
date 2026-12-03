@@ -4,6 +4,22 @@ SlotCraft is an online receptionist for small plumbing and HVAC businesses. Each
 
 - **Course:** SOEN 287 (Web Programming), Fall 2026
 - **Team:** Yusuf Almahoozi (GitHub `Mahoozi`) and François Moubarak (Franko)
+- **Live:** **https://slotcraft-production.up.railway.app**
+
+## Live demo
+
+SlotCraft is live on [Railway](https://railway.com): **https://slotcraft-production.up.railway.app**
+
+- **Customer side (no login):** https://slotcraft-production.up.railway.app/r/rapid-plumbing
+- **Owner dashboard:** https://slotcraft-production.up.railway.app/login.html with `owner@rapid.test` / `demo12345` (or `owner@nord.test` / `demo12345`)
+
+All the data on the live site is **fake demo data**, and anyone can use the demo accounts, so don't enter real personal information.
+
+**How it's hosted:**
+- The same code, started with `npm run start:prod`.
+- `data/` is on a persistent volume (`DATA_DIR=/data`), so requests and accounts survive restarts. Sessions are kept in memory, so everyone is logged out when the app restarts.
+- Emails are saved to the outbox on the server instead of being sent.
+- The graded version is the `final` tag. To run it yourself, see [Run it](#run-it).
 
 ## Tech stack
 
@@ -218,6 +234,7 @@ The slots route answers `{ "date": "2026-12-04", "slots": [{ "slot": "08:00-10:0
 - **Dashboard link in the owner's email:** the new-request alert says "Open your dashboard to manage it: /dashboard". The link is relative, because the server doesn't know its public address, so mail apps don't make it clickable.
 - **No retry for emails:** an email that fails (mail server down) is logged and dropped.
 - **One server only:** the rate-limit counters are in memory, and the double-booking check relies on one Node process handling one request at a time. Several servers would need a shared store or a database lock.
+- **Rate limit on the live site:** Railway puts the app behind its own proxy, and the app doesn't set Express's `trust proxy`, so every visitor looks like the same IP address. To avoid locking everyone out together, the live site runs with `RATE_LIMIT_MAX=1000`. The proper fix is `app.set("trust proxy", 1)` in `server.js`.
 
 ## Design
 
