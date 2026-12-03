@@ -1076,6 +1076,44 @@ main.home {
   margin-bottom: var(--space-4);
 }
 
+/* Home demo video: centred, 16:9 at every width, capped so it isn't huge on wide screens. */
+.video-band .band-inner {
+  text-align: center;
+}
+
+/* Paragraphs are capped at 40rem, so auto side margins keep them centred. */
+.video-band .lead {
+  color: var(--color-muted);
+  margin: 0 auto var(--space-8);
+}
+
+.video-frame {
+  max-width: 56rem;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--color-navy); /* shown while the player loads */
+  box-shadow: var(--shadow-raised);
+}
+
+.video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-link {
+  margin: var(--space-4) auto 0;
+}
+
+.video-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
 /* Pills: links that jump to a feature. */
 .pills {
   display: flex;
@@ -1835,7 +1873,8 @@ main.not-found {
   .site-header,
   .site-footer,
   .skip-link,
-  .ticket button {
+  .ticket button,
+  .video-band {
     display: none;
   }
 
