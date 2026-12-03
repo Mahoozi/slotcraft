@@ -8,7 +8,7 @@
 - double-check our work before committing.
 - teach us how to build new tools we never learned in class.
 - Help with redesigning the frontend and add animatios
-- Fetch unlicensed images from the internet
+- Find free-to-use (CC0) images for the home page (sources in public/images/CREDITS.txt)
 - Aid in making a demo video
 
 ## Skills from GitHub
